@@ -6094,6 +6094,7 @@ self.OPPORTUNITIES = [
     "org": "青森公立大學國際藝術中心 ACAC",
     "type": "residency",
     "for": [
+      "photo",
       "curator"
     ],
     "region": "ea",
@@ -6137,6 +6138,7 @@ self.OPPORTUNITIES = [
     "org": "The Rockefeller Foundation",
     "type": "residency",
     "for": [
+      "photo",
       "curator"
     ],
     "region": "eu",
@@ -7528,6 +7530,7 @@ self.OPPORTUNITIES = [
     "org": "Para Site 藝術空間",
     "type": "workshop",
     "for": [
+      "photo",
       "curator"
     ],
     "region": "ea",
@@ -7802,6 +7805,7 @@ self.OPPORTUNITIES = [
     "org": "文化部",
     "type": "residency",
     "for": [
+      "photo",
       "curator"
     ],
     "place": "紐約 ISCP、洛杉磯 18th Street、柏林 Künstlerhaus Bethanien、巴塞隆納 Hangar、巴黎西帖藝術村、荷蘭 EKWC 等",

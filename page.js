@@ -3,10 +3,13 @@ const TYPE = { residency: "駐村", opencall: "徵件展覽", venue: "空間徵�
 const GIVES = [["money", "經費"], ["stay", "住宿"], ["travel", "旅費"], ["studio", "工作室"], ["show", "展出"], ["publish", "出版"]];
 const USES = { create: "創作", exhibit: "展覽", travel: "出國交流", residency: "駐村", research: "研究", publish: "出版", curate: "策展", study: "進修", living: "生活費" };
 const SRC = [["all", "全部"], ["TW", "台灣"], ["NL", "荷蘭"], ["EU", "歐盟"]];
-const FOR = { photo: "攝影", photocur: "攝影策展", curator: "策展" };
-// 攝影策展：策展人或研究者能投，而且內容是攝影或影像
-const forTags = o => [...(o.photocur ? ["photocur"] : []), ...o.for];
-const inMode = (o, m) => m === "all" || forTags(o).includes(m);
+const FOR = { photo: "創作者可投", curator: "策展人可投" };
+// 分類：每筆只屬於一類，加起來等於全部。以策展、評論或研究為主的歸「策展」，其他看投的是什麼
+const CATS = [["residency", "駐村", "去一個地方住一段時間創作或研究"], ["show", "展覽", "拿作品或展覽計畫去展出，含攝影節和申請展場"], ["award", "獎項・獎助", "比賽獎金，或資助你完成計畫的經費"],
+  ["photobook", "攝影書", "攝影書的獎項、出版和書展"], ["curator", "策展", "以策展、評論或研究為主：展覽提案、策展人駐村、研究獎助、課程"], ["workshop", "工作坊", "創作者的課程和培訓"]];
+const catOf = o => !o.for.includes("photo") ? "curator" : { residency: "residency", opencall: "show", venue: "show", award: "award", grant: "award", photobook: "photobook", workshop: "workshop" }[o.type] || "show";
+// 列表上的類型：策展類的前面加「策展」
+const kindLabel = o => (o.isFund || o.for?.includes("photo") !== false ? "" : "策展｜") + (TYPE[o.type] || o.type);
 const WEEK = "日一二三四五六";
 const COUNTRY = {
   AE:["🇦🇪","阿聯酋"],ZA:["🇿🇦","南非"],NG:["🇳🇬","奈及利亞"],CL:["🇨🇱","智利"],UY:["🇺🇾","烏拉圭"],AU:["🇦🇺","澳洲"],NZ:["🇳🇿","紐西蘭"],CA:["🇨🇦","加拿大"],
@@ -56,7 +59,7 @@ const wide = matchMedia("(min-width: 1100px)");
 
 // ───── 狀態 ─────
 
-const BLANK_FILTERS = { type: "all", for: "all", region: "all", onlyStar: false, onlyFree: false, onlyDirect: false, hideSelf: false, onlyPicter: false, hideAny: false, onlyTop: false };
+const BLANK_FILTERS = { cat: "all", region: "all", onlyStar: false, onlyFree: false, onlyDirect: false, hideSelf: false, onlyPicter: false, hideAny: false, onlyTop: false };
 const state = {
   view: "list",
   filters: { ...BLANK_FILTERS },
@@ -287,8 +290,7 @@ const givesHtml = o => (o.gives || []).length
 
 function matches(o, { ignoreHidden = false, f = state.filters } = {}) {
   if (!ignoreHidden && isHidden(o)) return false;
-  if (f.type !== "all" && o.type !== f.type) return false;
-  if (!inMode(o, f.for)) return false;
+  if (f.cat !== "all" && catOf(o) !== f.cat) return false;
   if (f.region === "asia" && !ASIA.includes(o.region)) return false;
   if (!["all", "asia"].includes(f.region) && o.region !== f.region) return false;
   if (f.onlyStar && o.prestige < 3) return false;
@@ -299,7 +301,7 @@ function matches(o, { ignoreHidden = false, f = state.filters } = {}) {
   if (f.hideAny && o.anyMedium) return false;
   if (f.onlyTop && !isTop(o)) return false;
   if (state.q) {
-    const hay = [o.title, o.org, countryOf(o)[1], o.place, o.offers, o.eligibility, o.twNote, TYPE[o.type], ...forTags(o).map(x => FOR[x]), ...(o.requirements || [])]
+    const hay = [o.title, o.org, countryOf(o)[1], o.place, o.offers, o.eligibility, o.twNote, TYPE[o.type], CATS.find(x => x[0] === catOf(o))[1], o.photocur ? "攝影策展" : "", ...o.for.map(x => FOR[x]), ...(o.requirements || [])]
       .join(" ").toLowerCase();
     if (!state.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
   }
@@ -406,7 +408,7 @@ function row(o, opts = {}) {
     <span class="r-ctry r-${o.region}"><span class="cf">${flag}</span><span class="cn">${esc(cname)}</span></span>
     <span class="r-main">
       <span class="r-title">${esc(o.title)}</span>${badges(o)}
-      <span class="r-sub">${topTag(o)}${est && state.view !== "list" ? `<span>還沒公告</span>` : est && !isLapsed(o) && state.sort === "date" && !o.opensEst ? `<span title="沒有往年開始收件的紀錄，用截止前兩個月估">開放月份是估的</span>` : ""}<span>${TYPE[o.type] || o.type}</span><span class="r-place">${esc(o.place)}</span>${catches.length ? `<span class="r-mk" title="${esc(catches.join("、"))}">${esc(catches.slice(0, 2).join("、"))}${catches.length > 2 ? ` 等 ${catches.length} 項` : ""}</span>` : ""}</span>
+      <span class="r-sub">${topTag(o)}${est && state.view !== "list" ? `<span>還沒公告</span>` : est && !isLapsed(o) && state.sort === "date" && !o.opensEst ? `<span title="沒有往年開始收件的紀錄，用截止前兩個月估">開放月份是估的</span>` : ""}<span>${kindLabel(o)}</span><span class="r-place">${esc(o.place)}</span>${catches.length ? `<span class="r-mk" title="${esc(catches.join("、"))}">${esc(catches.slice(0, 2).join("、"))}${catches.length > 2 ? ` 等 ${catches.length} 項` : ""}</span>` : ""}</span>
     </span>
     <span class="r-gives">${givesHtml(o)}</span>
     <span class="r-fee">${feeShort(o)}</span>
@@ -437,8 +439,8 @@ function pane(o) {
       <h3 class="pn-title"><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.title)}</a></h3>
       <p class="pn-org">${esc(o.org)}</p>
       <div class="kinds">
-        <span class="type">${TYPE[o.type] || o.type}</span>
-        ${forTags(o).map(x => `<span class="tag for-${x}">${FOR[x]}</span>`).join("")}
+        <span class="type">${kindLabel(o)}</span>
+        ${(o.for.length > 1 ? o.for : []).map(x => `<span class="tag for-${x}">${FOR[x]}</span>`).join("")}
         ${o.anyMedium ? `<span class="tag any" title="徵件不限媒材，攝影可以投，但不是攝影專門的徵件">不限媒材</span>` : ""}
         ${o.prestige >= 3 ? `<span class="badge-star">★ 國際知名</span>` : ""}
         ${isNew(o) ? `<span class="badge-new">新</span>` : ""}
@@ -501,8 +503,8 @@ function card(o, opts = {}) {
       </div>
       <div class="meta"><span>${esc(o.org)}</span><span>${esc(o.place)}</span></div>
       <div class="kinds">
-        <span class="type">${TYPE[o.type] || o.type}</span>
-        ${forTags(o).map(x => `<span class="tag for-${x}">${FOR[x]}</span>`).join("")}
+        <span class="type">${kindLabel(o)}</span>
+        ${(o.for.length > 1 ? o.for : []).map(x => `<span class="tag for-${x}">${FOR[x]}</span>`).join("")}
         ${o.anyMedium ? `<span class="tag any" title="徵件不限媒材，攝影可以投，但不是攝影專門的徵件">不限媒材</span>` : ""}
         ${topTag(o)}
         ${result ? `<span class="tag mine">紀錄：${result}</span>` : ""}
@@ -740,13 +742,18 @@ function renderList() {
     html = sec(groups);
   }
   if (!groups.length) html = emptyHtml();
+  // 看策展時，把其他分類裡也收策展人的接在後面
+  const cat = CATS.find(x => x[0] === state.filters.cat);
+  const also = state.filters.cat === "curator" ? data.filter(o => inPhase(o) && !(o.status === "estimated" && isLapsed(o)) && o.for.length > 1 && matches(o, { f: { ...state.filters, cat: "all" } }))
+    .sort((a, b) => primary(b) - primary(a) || dueKey(a) - dueKey(b)) : [];
+  if (also.length) html += `<div class="tier tier2"><h2 class="tier-h">也收策展人的<span class="n">${also.length}</span></h2><p class="hint">創作者和策展人都能投，算在駐村、展覽等分類裡。</p>${sec([["", also]]).replace(/<h2 class="grp">.*?<\/h2>/, "")}</div>`;
   if (past.length) html += `<details class="expired"><summary>已截止（${past.length}）</summary><div class="rows">${past.map(o => row(o, { past: true })).join("")}</div></details>`;
   const hiddenN = P().hidden.length;
   if (hiddenN) html += `<p class="hint hidden-note">已隱藏 ${hiddenN} 筆，可到「設定」找回。</p>`;
-  const notes = state.phase === "open" ? notesHtml() : "";
+  const notes = (state.phase === "open" ? notesHtml() : "") + (cat ? `<p class="hint cat-hint">${cat[1]}：${cat[2]}。</p>` : "");
 
   if (full) { document.getElementById("viewList").innerHTML = notes + `<div class="fulllist">${html}</div>`; return; }
-  const shown = new Set([...groups.flatMap(g => g[1]), ...past].map(o => o.id));
+  const shown = new Set([...groups.flatMap(g => g[1]), ...also, ...past].map(o => o.id));
   if (!shown.has(state.selected)) state.selected = first ? first.id : null;
   document.getElementById("viewList").innerHTML = notes +
     `<div class="split"><div class="lcol">${groups.length ? colHead : ""}${html}</div><aside class="rcol">${paneHtml(state.selected)}</aside></div>`;
@@ -1085,7 +1092,7 @@ async function startSourceScan(scope = "all") {
 }
 
 // ───── 待查核收件匣：先存線索，經官方查證後才手動入正式資料庫 ─────
-const INBOX_CATEGORIES = [["photo", "攝影"], ["photocur", "攝影策展"], ["curator", "策展"], ["photobook", "攝影書"], ["residency", "駐村"]];
+const INBOX_CATEGORIES = [["photo", "攝影"], ["curator", "策展"], ["photobook", "攝影書"], ["residency", "駐村"]];
 const HANDOFF_MAX = 40;
 const INBOX_STATUS = { pending: "待查核", verified: "已完成查核", excluded: "已排除" };
 function inboxSave() { store.set("radarInbox", state.inbox); }
@@ -1097,7 +1104,7 @@ function renderReview() {
   const unsent = pending.filter(x => !x.sentAt), sent = pending.filter(x => x.sentAt);
   const verified = state.inbox.filter(x => x.status === "verified");
   const excluded = state.inbox.filter(x => x.status === "excluded");
-  const catLabel = Object.fromEntries(INBOX_CATEGORIES);
+  const catLabel = { ...Object.fromEntries(INBOX_CATEGORIES), photocur: "策展" };
   const act = (a, l, id) => `<button class="link" type="button" data-inbox-action="${a}" data-inbox-id="${esc(id)}">${l}</button>`;
   const editRow = z => `<form class="lead lead-edit" data-lead-edit="${esc(z.id)}">
       <label>名稱<input name="title" maxlength="180" required value="${esc(z.title)}"></label>
@@ -1227,7 +1234,6 @@ function sourcesHtml() {
       <div class="rv-act">
         <button class="btn" type="button" data-source-scan="all" ${state.scanning ? "disabled" : ""}>${state.scanning ? "掃描中…" : `掃描來源（${allScannable}）`}</button>
         <button class="btn ghost" type="button" data-source-scan="photo" ${state.scanning ? "disabled" : ""}>只掃攝影</button>
-        <button class="btn ghost" type="button" data-source-scan="photocur" ${state.scanning ? "disabled" : ""}>只掃攝影策展</button>
         <button class="btn ghost" type="button" data-source-scan="curator" ${state.scanning ? "disabled" : ""}>只掃策展</button>
         <button class="btn ghost" type="button" data-source-scan="residency" ${state.scanning ? "disabled" : ""}>只掃駐村</button>
         ${neverN && neverN < allScannable ? `<button class="btn ghost" type="button" data-source-scan="never" ${state.scanning ? "disabled" : ""}>只掃還沒掃過的（${neverN}）</button>` : ""}
@@ -1328,19 +1334,13 @@ function toggleTrack(id) {
 }
 
 // ───── 類型快速切換 ─────
-const TYPE_ORDER = ["opencall", "award", "photobook", "residency", "venue", "grant", "workshop"];
 const inPhase = o => state.view === "cal" ? isLive(o) || o.status === "estimated" : state.phase === "est" ? o.status === "estimated" : isLive(o);
-// 領域和類型混在同一排，一次選一個；存檔仍分成 for 與 type 兩欄
-const CHIPS = [["all", "全部"], ["for:photo", "攝影"], ["for:curator", "策展"], ["for:photocur", "攝影策展"], ["type:residency", "駐村"], ["type:photobook", "攝影書"],
-  ...TYPE_ORDER.filter(t => !["residency", "photobook"].includes(t)).map(t => ["type:" + t, TYPE[t]])];
-const chipFilter = k => { const [a, b] = k.split(":"); return { for: a === "for" ? b : "all", type: a === "type" ? b : "all" }; };
-const chipNow = () => state.filters.type !== "all" ? "type:" + state.filters.type : state.filters.for !== "all" ? "for:" + state.filters.for : "all";
 function typeChips() {
-  const cur = chipNow();
-  return CHIPS.map(([k, l]) => {
-    const c = data.filter(o => inPhase(o) && matches(o, { f: { ...state.filters, ...chipFilter(k) } })).length;
+  const cur = state.filters.cat;
+  return [["all", "全部", ""], ...CATS].map(([k, l, h]) => {
+    const c = data.filter(o => inPhase(o) && matches(o, { f: { ...state.filters, cat: k } })).length;
     if (!c && k !== "all" && k !== cur) return "";
-    return `<button data-chip="${k}" aria-pressed="${cur === k}" class="${cur === k ? "on" : ""}">${l}<small>${c}</small></button>`;
+    return `<button data-chip="${k}" title="${h}" aria-pressed="${cur === k}" class="${cur === k ? "on" : ""}">${l}<small>${c}</small></button>`;
   }).join("");
 }
 function phaseSeg() {
@@ -1422,7 +1422,7 @@ function picRow(x) {
       <span class="r-when ${w.cls}"><b>${w.num}<i>${w.unit}</i></b><small>${w.date}</small></span>
       ${o ? `<span class="r-ctry r-${o.region}"><span class="cf">${flag}</span><span class="cn">${esc(cname)}</span></span>` : ""}
       <span class="r-main"><span class="r-title">${esc(o ? o.title : x.title)}</span>${o ? badges(o) : ""}
-        <span class="r-sub">${o ? `${topTag(o)}<span>${TYPE[o.type] || o.type}</span><span class="r-place">${esc(o.place)}</span>` : `<span class="r-place">${esc(x.skip || picState(x))}</span>`}</span></span>
+        <span class="r-sub">${o ? `${topTag(o)}<span>${kindLabel(o)}</span><span class="r-place">${esc(o.place)}</span>` : `<span class="r-place">${esc(x.skip || picState(x))}</span>`}</span></span>
       ${o ? `<span class="r-gives">${givesHtml(o)}</span>` : ""}
       <span class="r-fee">${o ? feeShort(o) : picFee(x)}</span>
       ${o ? trackBtn(o, true) : ""}
@@ -1691,7 +1691,7 @@ document.addEventListener("click", e => {
   if (q("[data-update-dismiss]")) { upd.error = ""; checkFresh(false); return; }
   if ((x = q("[data-update-open]"))) { openDetail(x.dataset.updateOpen); return; }
   if (q("#topOnly")) { state.filters.onlyTop = !state.filters.onlyTop; state.selected = null; persist(); render(); return; }
-  if ((x = q("[data-chip]"))) { Object.assign(state.filters, chipFilter(x.dataset.chip)); state.selected = null; persist(); render(); return; }
+  if ((x = q("[data-chip]"))) { state.filters.cat = x.dataset.chip; state.selected = null; persist(); render(); return; }
   if (q("[data-pic=reload]")) { fetchPicter(true); return; }
   if ((x = q("[data-fsrc]"))) { state.fundF.src = x.dataset.fsrc; persist(); render(); return; }
   if ((x = q("[data-goview]"))) { if(document.getElementById("detail").open)document.getElementById("detail").close();state.view = x.dataset.goview; persist(); render(); window.scrollTo({ top: 0 }); return; }
@@ -1723,7 +1723,7 @@ document.addEventListener("click", e => {
   if ((x = q("[data-open]"))) { openDetail(x.dataset.open); return; }
   if (q("[data-inbox-handoff]")) {
     const items = state.inbox.filter(z => z.status === "pending" && !z.sentAt).sort((a, b) => !!b.updateOf - !!a.updateOf || (a.deadline || "9").localeCompare(b.deadline || "9")).slice(0, HANDOFF_MAX);
-    const catLabel = Object.fromEntries(INBOX_CATEGORIES);
+    const catLabel = { ...Object.fromEntries(INBOX_CATEGORIES), photocur: "策展" };
     const text = `請幫我查證這 ${items.length} 筆徵件雷達線索：逐筆回主辦方官網核對，符合收錄原則的加進雷達，不符合的列出原因。\n\n` + items.map((z, i) =>
       `${i + 1}. ${z.title}\n   ${z.url||"待反查官網"}\n   ${[catLabel[z.category], `來源 ${z.channel||sourceName(z.sourceId)}`, z.deadline ? `待核對截止 ${z.deadlines?.join("、")||z.deadline}` : "", z.updateOf ? `可能是 ${z.updateOf} 的新一屆或改期` : ""].filter(Boolean).join("｜")}${z.note && z.discoveredBy!=="import" ? `\n   線索摘要：${z.note}` : ""}`).join("\n");
     const now = new Date().toISOString();
@@ -1896,9 +1896,7 @@ function tidyState() {
   const pick = (v, ok, d) => ok.includes(v) ? v : d, obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
   const f = obj(state.filters);
   state.filters = Object.fromEntries(Object.entries(BLANK_FILTERS).map(([k, d]) => [k, typeof d === "boolean" ? f[k] === true : f[k]]));
-  state.filters.type = pick(f.type, ["all", ...TYPE_ORDER], "all");
-  state.filters.for = pick(f.for, ["all", "photo", "photocur", "curator"], "all");
-  if (state.filters.type !== "all") state.filters.for = "all";
+  state.filters.cat = pick(f.cat, ["all", ...CATS.map(x => x[0])], "all");
   state.filters.region = pick(f.region, ["all", "tw", "asia", "eu", "global"], "all");
   state.view = pick(state.view, VIEWS, "list");
   state.sort = pick(state.sort, ["date", "fit"], "date");
