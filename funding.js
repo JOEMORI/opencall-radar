@@ -54,7 +54,7 @@ self.FUNDING = [
     ],
     "amount": "依計畫審定；2026 第四期核定 60 案共 NT$522 萬，平均每案約 NT$8.7 萬",
     "offers": "補助出國參加國際重要展覽、藝術節、研討會、競賽與機構人才徵選（含駐村）",
-    "eligibility": "從事文化藝術工作的中華民國國民；計畫要在該期截止後的下一個單數月 1 日以後才出發；不收校際交流、為取得學位的計畫",
+    "eligibility": "從事文化藝術工作、具中華民國國籍或持永久居留證的個人；計畫要在該期截止後的下一個單數月 1 日以後才出發；不收校際交流、為取得學位的計畫",
     "twEligible": "yes",
     "requirements": [
       "國藝會藝文補助資訊系統線上送件",
@@ -80,7 +80,9 @@ self.FUNDING = [
     "checked": "2026-12-21",
     "url": "https://www.ncafroc.org.tw/founding_detail.html?categoryId=culturalExchange",
     "changed": "2026-11-30",
-    "changeNote": "已正式公告"
+    "changeNote": "已正式公告",
+    "nat": "tw-res",
+    "natNote": "外籍要有永久居留證"
   },
   {
     "id": "ncaf-regular",
@@ -116,7 +118,7 @@ self.FUNDING = [
     ],
     "amount": "依計畫審定；同一人每期每類原則上最多補助 2 件",
     "offers": "補助創作、展覽、策展、調查研究、研習進修、出版（攝影書可申請出版項目）",
-    "eligibility": "從事文化藝術工作的中華民國國民；為取得學位而進行的計畫（例如畢業製作）不受理，學校主辦的計畫也不收",
+    "eligibility": "從事文化藝術工作、具中華民國國籍或持永久居留證的個人；為取得學位而進行的計畫（例如畢業製作）不受理，學校主辦的計畫也不收",
     "twEligible": "yes",
     "requirements": [
       "國藝會藝文補助資訊系統線上送件",
@@ -138,7 +140,9 @@ self.FUNDING = [
     "prestige": 3,
     "added": "2026-11-05",
     "checked": "2026-12-21",
-    "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=55"
+    "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=55",
+    "nat": "tw-res",
+    "natNote": "外籍要有永久居留證"
   },
   {
     "id": "ncaf-overseas",
@@ -183,7 +187,9 @@ self.FUNDING = [
     "prestige": 2,
     "added": "2026-11-05",
     "checked": "2026-12-21",
-    "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=64"
+    "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=64",
+    "nat": "tw-res",
+    "natNote": "外籍要有永久居留證"
   },
   {
     "id": "ncaf-curatorial",
@@ -228,7 +234,9 @@ self.FUNDING = [
     "prestige": 3,
     "added": "2026-11-05",
     "checked": "2026-12-21",
-    "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=61"
+    "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=61",
+    "nat": "tw-res",
+    "natNote": "外籍要有永久居留證"
   },
   {
     "id": "ncaf-curator-museum",
@@ -248,7 +256,7 @@ self.FUNDING = [
     ],
     "amount": "2025 年度 4 位策展人，每案 NT$80 萬",
     "offers": "策展人與合作美術館一起發展展覽",
-    "eligibility": "策展人（細節見補助辦法）",
+    "eligibility": "具中華民國國籍的策展工作者（依 2025 年辦法）",
     "twEligible": "yes",
     "requirements": [],
     "reqNote": "應備資料見「策展人培力＠美術館專案補助辦法」",
@@ -256,7 +264,8 @@ self.FUNDING = [
     "added": "2026-11-05",
     "checked": "2026-12-21",
     "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=67",
-    "opens": "2027-10-01"
+    "opens": "2027-10-01",
+    "nat": "tw"
   },
   {
     "id": "ncaf-art-writing",
@@ -284,7 +293,9 @@ self.FUNDING = [
     "prestige": 2,
     "added": "2026-11-05",
     "checked": "2026-12-21",
-    "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=36"
+    "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=36",
+    "nat": "tw-res",
+    "natNote": "外籍要有永久居留證"
   },
   {
     "id": "mondriaan-start",
@@ -622,7 +633,7 @@ self.FUNDING = [
     ],
     "amount": "由評審決議，原則上不超過計畫總預算 70%；116 年度藝文補助總預算 NT$8,000 萬",
     "offers": "專業藝文類的視覺藝術類可申請創作、展覽、出版、調查研究、研習進修等項目；創作限個人申請，個人申請展覽要是策展人或參展人",
-    "eligibility": "設籍臺北市的成年國民；沒設籍臺北的個人也能申請，但計畫要以臺北為主題或在臺北舉辦；為取得學位的計畫、政府或學校主辦的計畫不受理；已獲文化局其他補助的計畫不能再申請；同一申請者每期每類最多補助 2 件",
+    "eligibility": "設籍臺北市的成年國民；沒設籍臺北的個人和持永久居留證的外籍人士也能申請，但計畫要以臺北為主題或在臺北舉辦；為取得學位的計畫、政府或學校主辦的計畫不受理；已獲文化局其他補助的計畫不能再申請；同一申請者每期每類最多補助 2 件",
     "twEligible": "yes",
     "twNote": "沒設籍臺北的人，計畫要在臺北辦或以臺北為主題",
     "requirements": [
@@ -634,7 +645,9 @@ self.FUNDING = [
     "prestige": 1,
     "added": "2026-11-30",
     "checked": "2026-12-07",
-    "url": "https://culture.gov.taipei/News_Content.aspx?n=63F36AA6E434AD08&sms=78D644F2755ACCAA&s=6BF4E73D999B2AE3"
+    "url": "https://culture.gov.taipei/News_Content.aspx?n=63F36AA6E434AD08&sms=78D644F2755ACCAA&s=6BF4E73D999B2AE3",
+    "nat": "tw-res",
+    "natNote": "外籍要有永久居留證"
   },
   {
     "id": "taipei-culture-exchange",
@@ -700,7 +713,8 @@ self.FUNDING = [
     "prestige": 1,
     "added": "2026-11-30",
     "checked": "2026-12-07",
-    "url": "https://culture.gov.taipei/News_Content.aspx?n=63F36AA6E434AD08&sms=78D644F2755ACCAA&s=EA688C831E7C6837"
+    "url": "https://culture.gov.taipei/News_Content.aspx?n=63F36AA6E434AD08&sms=78D644F2755ACCAA&s=EA688C831E7C6837",
+    "nat": "tw"
   },
   {
     "id": "ncaf-av",
@@ -728,7 +742,7 @@ self.FUNDING = [
     ],
     "amount": "依計畫審定；同一人每期每類原則上最多補助 2 件",
     "offers": "受理製作、映演、調研與前期開發、研習進修；動態影像、錄像作品可看這類",
-    "eligibility": "從事文化藝術工作的中華民國國民；為取得學位的計畫、學校主辦的計畫不受理。審查看原創觀點或形式、時代意義或保存價值、具體的發表計畫",
+    "eligibility": "從事文化藝術工作、具中華民國國籍或持永久居留證的個人；為取得學位的計畫、學校主辦的計畫不受理。審查看原創觀點或形式、時代意義或保存價值、具體的發表計畫",
     "twEligible": "yes",
     "requirements": [],
     "reqNote": "應備資料見「視聽媒體藝術類作業說明」，國藝會藝文補助資訊系統線上送件",
@@ -736,7 +750,9 @@ self.FUNDING = [
     "added": "2026-11-05",
     "checked": "2026-12-07",
     "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=70",
-    "anyMedium": true
+    "anyMedium": true,
+    "nat": "tw-res",
+    "natNote": "外籍要有永久居留證"
   },
   {
     "id": "ncaf-multi",
@@ -763,7 +779,7 @@ self.FUNDING = [
     ],
     "amount": "依計畫審定；同一人每期每類原則上最多補助 2 件",
     "offers": "受理 Pilot Project（先導計畫）與 Launch Program（呈現計畫），給跨界、實驗、突破既有框架的計畫",
-    "eligibility": "從事文化藝術工作的中華民國國民；為取得學位的計畫、學校主辦的計畫不受理",
+    "eligibility": "從事文化藝術工作、具中華民國國籍或持永久居留證的個人；為取得學位的計畫、學校主辦的計畫不受理",
     "twEligible": "yes",
     "requirements": [],
     "reqNote": "應備資料見「多元藝術類申請基準」，線上送件",
@@ -771,7 +787,9 @@ self.FUNDING = [
     "added": "2026-11-05",
     "checked": "2026-12-07",
     "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=59",
-    "anyMedium": true
+    "anyMedium": true,
+    "nat": "tw-res",
+    "natNote": "外籍要有永久居留證"
   },
   {
     "id": "ncaf-crossdomain",
@@ -802,6 +820,112 @@ self.FUNDING = [
     "added": "2026-11-05",
     "checked": "2026-12-07",
     "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=51",
-    "anyMedium": true
+    "anyMedium": true,
+    "nat": "tw-res",
+    "natNote": "外籍要有永久居留證"
+  },
+  {
+    "id": "pulitzer-global",
+    "title": "Pulitzer Center 國際報導補助",
+    "org": "Pulitzer Center",
+    "country": "US",
+    "region": "global",
+    "status": "rolling",
+    "lead": "隨時可申請",
+    "uses": [
+      "travel",
+      "research"
+    ],
+    "for": [
+      "photo"
+    ],
+    "amount": "多為 US$5,000–10,000",
+    "amountMax": 10000,
+    "amountCurrency": "USD",
+    "offers": "補助報導差旅等採訪成本，依預算核定；媒體應另付稿費。先付一半，交出主要內容後付另一半。不補助書籍、長片、器材購買與一般突發新聞",
+    "eligibility": "全球各國籍的文字、攝影、影音記者，受雇或獨立皆可；要有媒體刊登的意向信或承諾",
+    "twEligible": "yes",
+    "requirements": [
+      "線上申請",
+      "詳細的發表計畫與媒體意向信",
+      "合理的分項預算"
+    ],
+    "prestige": 3,
+    "url": "https://pulitzercenter.org/grants-fellowships/opportunities-journalists/global-reporting-grants",
+    "added": "2026-12-27",
+    "checked": "2026-12-27"
+  },
+  {
+    "id": "mondriaan-project",
+    "title": "Mondriaan Fonds Artist Project",
+    "org": "Mondriaan Fonds",
+    "country": "NL",
+    "region": "eu",
+    "status": "rolling",
+    "lead": "全年可申請，12/31 中午到 1/7 中午暫停",
+    "processing": "約 3 個月",
+    "uses": [
+      "create",
+      "research",
+      "residency"
+    ],
+    "for": [
+      "photo"
+    ],
+    "amount": "每月 €2,785，最長 6 個月",
+    "amountMax": 16710,
+    "amountCurrency": "EUR",
+    "offers": "定額每月 €2,785，最長 6 個月；或彈性金額，最長 12 個月，自己要負擔申請總額的 10% 以上",
+    "eligibility": "專業執業 1 年以上、實務在荷蘭或荷蘭王國加勒比地區的視覺藝術家；拿過 Artist Start 未滿一年不能申請定額方案；在學期間不能申請",
+    "twEligible": "nl",
+    "twNote": "非荷蘭籍需附一年內的戶籍登記（BRP）證明",
+    "noStudents": true,
+    "requirements": [
+      "作品與經營說明最多 3 頁",
+      "簡歷最多 3 頁",
+      "計畫最多 4 頁",
+      "近 4 年作品圖檔最多 20 頁",
+      "彈性方案另附分項預算與財務計畫"
+    ],
+    "prestige": 3,
+    "url": "https://www.mondriaanfonds.nl/en/apply-for-a-grant/grants/artist-project/",
+    "added": "2026-12-27",
+    "checked": "2026-12-27"
+  },
+  {
+    "id": "mondriaan-basic",
+    "title": "Mondriaan Fonds Artist Basic",
+    "org": "Mondriaan Fonds",
+    "country": "NL",
+    "region": "eu",
+    "status": "rolling",
+    "lead": "全年可申請，12/31 中午到 1/7 中午暫停",
+    "processing": "約 3 個月",
+    "uses": [
+      "create",
+      "research"
+    ],
+    "for": [
+      "photo"
+    ],
+    "amount": "€50,000，分 2 到 4 年",
+    "amountMax": 50000,
+    "amountCurrency": "EUR",
+    "offers": "總額 €50,000，分 2 到 4 年給付，支持長期創作；每 4 年最多一次",
+    "eligibility": "專業執業 4 年以上、實務在荷蘭或荷蘭王國加勒比地區的視覺藝術家；前兩年每年應稅所得 €55,000 以下；在學期間不能申請",
+    "twEligible": "nl",
+    "twNote": "非荷蘭籍需附一年內的戶籍登記（BRP）證明",
+    "noStudents": true,
+    "requirements": [
+      "近兩年報稅資料",
+      "作品與經營說明最多 3 頁",
+      "簡歷最多 3 頁",
+      "未來 4 年工作計畫最多 2 頁",
+      "近 4 年作品圖檔最多 20 頁"
+    ],
+    "prestige": 3,
+    "url": "https://www.mondriaanfonds.nl/en/apply-for-a-grant/grants/artist-basic/",
+    "added": "2026-12-27",
+    "checked": "2026-12-27"
   }
 ];

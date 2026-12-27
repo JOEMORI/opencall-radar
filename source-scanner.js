@@ -1,4 +1,4 @@
-/* Open Call Radar 1.7.0
+/* Open Call Radar
  * Lightweight RSS/Atom + HTML source scanner for Chrome MV3.
  * Runs only against source URLs explicitly authorised by the user.
  * It never submits forms, logs in, bypasses anti-bot controls, or writes directly
@@ -108,6 +108,8 @@
     return Number.isFinite(t) && Date.now() - t > REPOST_DAYS * 864e5;
   };
 
+  // 已經結束的公告和得獎名單
+  const CLOSED = /(?:submissions?|applications?|open call|entries|call) (?:are |is )?(?:now )?(?:closed|ended)|no longer accepting|not (?:currently )?accepting|winners? announced|résultats du concours|已截止|徵件結束|募集終了|受付終了|入選名單|徵件結果|結果公告|모집종료/i;
   function classifyCjk(title, context, source) {
     const t = String(title || ""), all = `${t} ${context || ""}`;
     if (!CJK.test(all) || CJK_NOT_CALL.test(t) || titleIsOld(t)) return null;
@@ -146,7 +148,7 @@
     for (const m of text.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/gi)) add(m.index,m[0],m[3],MONTHS[m[1].toLowerCase()],m[2]);
     for (const m of text.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?,?\s+(20\d{2})\b/gi)) add(m.index,m[0],m[3],MONTHS[m[2].toLowerCase()],m[1]);
     for (const m of text.matchAll(/(?<!\d)(\d{1,2})\.(\d{1,2})\.(20\d\d)(?!\d)/g))add(m.index,m[0],m[3],m[2],m[1]);
-    const monthWords="janvier février mars avril mai juin juillet août septembre octobre novembre décembre enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre januar februar märz april mai juni juli august september oktober november dezember".split(" ");
+    const monthWords="janvier février mars avril mai juin juillet août septembre octobre novembre décembre enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre januar februar märz april mai juni juli august september oktober november dezember januari februari maart april mei juni juli augustus september oktober november december janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split(" ");
     for(const m of text.matchAll(/\b(\d{1,2})\s+(?:de\s+)?(\p{L}+)\s+(?:de\s+)?(20\d\d)\b/gu)){
       const index=monthWords.indexOf(m[2].toLowerCase());if(index>=0&&!out.some(a=>a.i===m.index))add(m.index,m[0],m[3],index%12+1,m[1]);
     }
@@ -157,7 +159,7 @@
     }
     return out.sort((a,b)=>a.i-b.i);
   }
-  const dueWords= /(?:申請|報名|收件|投件|徵件|繳件|受理|投稿)期限|date limite|fecha límite|bewerbungsfrist|data limite|截止(?:日期|日|時間|时间)?|截稿|收件至|報名至|投件至|申請至|必着|締(?:め)?切(?:り)?|마감|deadline[s]?|clos(?:e[sd]?|ing date)(?: on)?|due(?: date)?|(?:apply|submit|received|arrive) (?:by|before|until)|extended (?:to|until)|延期至|延長至|延至|顺延至/ig;
+  const dueWords= /uiterlijk|inzendtermijn|aanmelden tot|indienen tot|sluitingsdatum|scadenza|entro il|(?:申請|報名|收件|投件|徵件|繳件|受理|投稿)期限|date limite|fecha límite|bewerbungsfrist|data limite|截止(?:日期|日|時間|时间)?|截稿|收件至|報名至|投件至|申請至|必着|締(?:め)?切(?:り)?|마감|deadline[s]?|clos(?:e[sd]?|ing date)(?: on)?|due(?: date)?|(?:apply|submit|received|arrive) (?:by|before|until)|extended (?:to|until)|延期至|延長至|延至|顺延至/ig;
   const notDue=/公[布佈]|結果|结果|入[選选]名[單单]|發表|开幕|開幕|評審|评审|展期|展覽期間|駐村期間|活動日期|活动日期|開始收件|開放報名|公布日|発表|발표|notification|announce(?:ment|d)?|results?|shortlist|exhibition|opening date|residency (?:period|dates|begins)|applications? open/i;
   const separator=/^\s*(?:至|到|[-–—~～]|to|through|until|and|or|[+/、・，,&]|及|與|和|或)\s*$/i;
   const periodLink=/^\s*(?:至|到|[-–—~～]|to|through|until)\s*$/i;
@@ -314,6 +316,13 @@
     }
     for(const c of result.candidates) {
       if(!canonicalUrl(c.url))continue;
+      if(c.signal){
+        if([...received,...inbox].some(x=>x.signal&&x.revision===c.revision))continue;
+        const id=(result.results.find(r=>r.items?.includes(c))||{}).sourceId||"";
+        received.push({id:`scan-${Date.now()}-${Math.random().toString(36).slice(2,10)}`,title:c.title,url:c.url,category:c.category,sourceId:id,sourceIds:[id],
+          note:c.snippet,status:"pending",deadline:"",deadlines:[],rounds:[],revision:c.revision,signal:true,createdAt:new Date().toISOString(),discoveredBy:how,matched:[],pageUrl:c.url});
+        continue;
+      }
       const hit=matchKnown({...c,changed:changed.has(candidateKey(c))},known,[...received,...inbox]);
       if(hit?.known)continue;
       const ids=[...(channels.get(candidateKey(c))||[])];
@@ -344,7 +353,7 @@
     }
     const failures=r.status==="ok"?0:Math.min(10,1+(Number(prev.failures)||0));
     const meta=r.unchanged?prev:r;
-    return {failures,records:Object.fromEntries(Object.entries(records).slice(-40)),changes:changes.slice(0,8),
+    return {signals:r.signals||prev.signals,failures,records:Object.fromEntries(Object.entries(records).slice(-40)),changes:changes.slice(0,8),
       etag:meta.etag||"",modified:meta.modified||"",cacheURL:meta.cacheURL||"",unchanged:!!r.unchanged,
       lastSuccess:r.status==="ok"&&!r.error?r.checkedAt:prev.lastSuccess||"",
       status:r.status==="ok"&&r.error?"partial":r.status==="ok"&&!r.found?"no-results":r.status,checkedAt:r.checkedAt,durationMs:r.durationMs,
@@ -409,14 +418,14 @@
       const title = extractTitle(contextHtml, anchorText, pageTitle);
       if(/^(?:selected (?:artists|projects)|announcing (?:the )?.*(?:winner|selection|recipients?)|.*(?:winner announced|results announced))\b/i.test(title))continue;
       if (!title || title.length < (CJK.test(title) ? 5 : 8)) continue;
-      const haystack = `${title} ${anchorText} ${contextText} ${href}`;
+      const haystack = `${title} ${anchorText} ${contextText} ${new URL(href).pathname}`;
       let kind;
       if (CJK.test(title)) kind = classifyCjk(title, contextText.length < 500 ? contextText : "", source);
       else {
         if (!OPPORTUNITY_PATTERN.test(haystack)) continue;
         kind = classify(haystack, source);
       }
-      if (!kind) continue;
+      if (!kind || CLOSED.test(title)) continue;
       if (source?.repost && contextText.length < 500 && tooOld(datesIn(contextText)[0]?.v)) continue;
       const {deadline,deadlines} = timing(contextText.includes(title) ? contextText : `${title} ${contextText}`);
       if (deadline && deadline < todayIso()) continue;
@@ -485,7 +494,8 @@
     const blocks = [...String(xml || "").matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi)];
     for (const block of blocks) {
       const body = block[2];
-      const title = stripTags(extractXmlTag(body, "title").replace(/<\/?(?:b|em|strong)>/gi, ""));
+      let title = stripTags(extractXmlTag(body, "title").replace(/<\/?(?:b|em|strong)>/gi, ""));
+      if (source?.news) title = title.replace(/\s+[-–—|]\s+[^-–—|]{1,40}$/, ""); // 去掉報社名稱
       let link = "";
       const links=[...body.matchAll(/<(?:[\w.-]+:)?link\b([^>]*)\/?\s*>/gi)];
       const linkTag=links.find(m=>(attribute(m[1],"rel")||"alternate")==="alternate")||links[0];
@@ -495,7 +505,12 @@
       const description = stripTags(extractXmlTag(body, "description") || extractXmlTag(body, "summary") || extractXmlTag(body, "content"));
       const date = extractXmlTag(body, "pubDate") || extractXmlTag(body, "updated") || extractXmlTag(body, "published");
       const haystack = `${title} ${description} ${url}`;
-      if (!title || !url) continue;
+      if (!title || !url || CLOSED.test(title)) continue;
+      if (source?.news) {
+        const at = Date.parse(date);
+        if (Number.isFinite(at) && at < Date.now() - 46 * 86400000) continue;
+        if (!/徵件|徵選|徵求|徵集|徵購|募集|公募|助成|開放申請|受理申請|open call|call for|residenc|fellowship|\bgrants?\b|commission|deadline/i.test(title)) continue;
+      }
       const cjk = CJK.test(title);
       if (!cjk && !OPPORTUNITY_PATTERN.test(haystack) && !(source?.id==="opencall-list" && /photo|grant|opportunit|residen|weekly|digest/i.test(haystack))) continue;
       const kind = cjk ? classifyCjk(title, description.slice(0, 400), source) : classify(haystack, source);
@@ -636,7 +651,7 @@
     const started = Date.now();
     const items = [];
     const fetched = [];
-    let partial="";
+    let partial="",signals;
     try {
       const prev=options.stats?.[source.id]||{};
       const headers={};
@@ -673,6 +688,19 @@
         items.push(...parseFeed(first.body, first.url, source));
       }
       else {
+        // 官網首次出現的簡章 PDF 或截止日。第一次只記下來，之後有新的才算
+        if(!source.repost&&["org","fund","book"].includes(source.kind)){
+          const pdf=[...new Set([...first.body.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+\.pdf)(?:\?[^"']*)?["'][^>]*>([\s\S]*?)<\/a>/ig)]
+            .filter(m=>/call|appl|guideline|brief|regulation|簡章|徵件|徵選|辦法|要項|募集|公募|공모/i.test(safeDecode(m[1])+" "+stripTags(m[2]))).map(m=>safeUrl(m[1],first.url)).filter(Boolean))].slice(0,30);
+          const dates=findDeadlines(stripTags(first.body.replace(/<(nav|footer|script|style)\b[^>]*>[\s\S]*?<\/\1>/gi," ")).slice(0,180000)).filter(d=>d>=todayIso()).slice(0,20);
+          signals={pdf:pdf.map(fingerprint),dates};
+          if(prev.signals){
+            const np=pdf.filter(u=>!prev.signals.pdf?.includes(fingerprint(u))),nd=dates.filter(d=>!prev.signals.dates?.includes(d));
+            if(np.length||nd.length)items.push({title:`${source.name}：${[np.length?"有新的簡章":"",nd.length?"出現新的截止日":""].filter(Boolean).join("、")}`,url:np[0]||first.url,
+              category:(source.tags||[]).find(t=>["residency","photobook","curator","photo"].includes(t))||"photo",signal:true,scoped:true,deadline:"",deadlines:[],
+              snippet:[nd.length?`頁面上的日期 ${nd.join("、")}`:"",np.length?`PDF ${np.slice(0,2).join(" ")}`:""].filter(Boolean).join("；").slice(0,450),revision:fingerprint(source.id+np.join()+nd.join())});
+          }
+        }
         if (source.monitorPage)items.push(...parseMonitored(first.body,first.url,source));
         if(source.watchUrl&&new URL(source.watchUrl).origin===new URL(source.url).origin){
           try{
@@ -756,7 +784,7 @@
         }
       }
       return {
-        sourceId: source.id, status: "ok", checkedAt: new Date().toISOString(),
+        sourceId: source.id, status: "ok", signals, checkedAt: new Date().toISOString(),
         durationMs: Date.now() - started, httpStatus: first.status, fetched,etag:first.etag,modified:first.modified,cacheURL:source.custom?"":source.url,
         found: dedupe(items).length, error: partial, items: dedupe(items)
       };
@@ -770,6 +798,7 @@
     }
   }
 
+  const safeDecode = s => { try { return decodeURIComponent(s); } catch { return s; } };
   function dedupe(items) {
     const seen = new Set();
     const out = [];

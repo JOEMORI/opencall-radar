@@ -12,7 +12,7 @@
 // selfFunded: true 表示自費駐村，必須填費用金額與說明
 // checked: 最後一次到主辦方官網核對的日期；via: 發現來源 id
 
-self.DATA_UPDATED = "2026-12-26";
+self.DATA_UPDATED = "2026-12-27";
 
 // 匯率：2026/12/24 臺灣銀行即期買賣中價（16:01 掛牌；MXN 依國際報價約略值）。
 self.FX = {"TWD":1,"EUR":35.32,"USD":33.05,"JPY":0.2041,"GBP":42.22,"HKD":4.216,"MXN":1.67};
@@ -3096,6 +3096,589 @@ self.SOURCES = [
     "note": "西班牙攝影節徵件",
     "defaultCategory": "photo",
     "added": "2026-12-26"
+  },
+  {
+    "id": "grandview-air",
+    "name": "鴻梅國際藝術村",
+    "country": "TW",
+    "tier": "rotate",
+    "url": "https://grandview.org.tw/art-residency-project/",
+    "region": "tw",
+    "kind": "org",
+    "tags": [
+      "residency"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "新竹，駐村計畫",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "matsu-meistone",
+    "name": "馬祖國際藝術駐村（梅石譯境）",
+    "country": "TW",
+    "tier": "rotate",
+    "url": "https://www.meistone.org/open-call",
+    "region": "tw",
+    "kind": "org",
+    "tags": [
+      "residency"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "常態徵件",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "villa-formose",
+    "name": "Villa Formose 台法沉浸式內容",
+    "country": "TW",
+    "tier": "rotate",
+    "url": "https://www.villaformose.tw/zh/programme/%E5%8F%B0%E6%B3%95%E6%B2%89%E6%B5%B8%E5%BC%8F%E5%85%A7%E5%AE%B9/",
+    "region": "tw",
+    "kind": "org",
+    "tags": [
+      "residency"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "台法合作駐村",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "aheritage",
+    "name": "A. HERITAGE 襲園美術館",
+    "country": "TW",
+    "tier": "rotate",
+    "url": "https://www.aheritage.tw/39376264493000335531.html",
+    "region": "tw",
+    "kind": "org",
+    "tags": [
+      "residency"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "駐村申請",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "obank-star",
+    "name": "王道銀行教育基金會 堤頂之星",
+    "country": "TW",
+    "tier": "rotate",
+    "url": "https://www.o-bankef.org/index.php/plans/2659",
+    "region": "tw",
+    "kind": "org",
+    "tags": [
+      "photo",
+      "curator"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "徵件計畫，確認是否收攝影",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "ait-tokyo",
+    "name": "AIT Arts Initiative Tokyo 駐村",
+    "country": "JP",
+    "tier": "rotate",
+    "url": "https://www.a-i-t.net/projects/residency/",
+    "region": "asia",
+    "kind": "org",
+    "tags": [
+      "residency",
+      "curator"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "東京，藝術家與策展人",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "kiac",
+    "name": "城崎國際藝術中心 KIAC",
+    "country": "JP",
+    "tier": "rotate",
+    "url": "https://kiac.jp/join/",
+    "region": "asia",
+    "kind": "org",
+    "tags": [
+      "residency"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "兵庫，表演為主，確認是否收影像",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "ongoing-residence",
+    "name": "Art Center Ongoing 駐村頁",
+    "country": "JP",
+    "tier": "rotate",
+    "url": "https://www.ongoing.jp/residence/",
+    "region": "asia",
+    "kind": "org",
+    "tags": [
+      "residency"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "東京吉祥寺",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "saison",
+    "name": "SAISON 文化財團 公募",
+    "country": "JP",
+    "tier": "rotate",
+    "url": "https://www.saison.or.jp/topics/topics-application",
+    "region": "asia",
+    "kind": "fund",
+    "tags": [
+      "residency"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "東京，含海外藝術家駐村",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "nishieda",
+    "name": "西枝財團 策展人助成",
+    "country": "JP",
+    "tier": "rotate",
+    "url": "https://www.n-foundation.or.jp/grant-project",
+    "region": "asia",
+    "kind": "fund",
+    "tags": [
+      "curator"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "京都，策展計畫補助，確認國籍",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "karuizawa-foto",
+    "name": "輕井澤攝影節 作品集審閱",
+    "country": "JP",
+    "tier": "rotate",
+    "url": "https://www.karuizawafotofest.jp/portfolio-review",
+    "region": "asia",
+    "kind": "org",
+    "tags": [
+      "photo"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "Karuizawa Foto Fest",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "doosan-gallery",
+    "name": "斗山畫廊 駐村公募",
+    "country": "KR",
+    "tier": "rotate",
+    "url": "https://www.doosangallery.com/kr/contest/residency",
+    "region": "asia",
+    "kind": "org",
+    "tags": [
+      "residency"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "首爾，確認外國人能否申請",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "temenggong",
+    "name": "Temenggong Artists-in-Residence",
+    "country": "SG",
+    "tier": "rotate",
+    "url": "https://www.temenggong.sg/programmes/",
+    "region": "asia",
+    "kind": "org",
+    "tags": [
+      "residency"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "新加坡",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "kunstenpunt",
+    "name": "Kunstenpunt Calls",
+    "country": "BE",
+    "tier": "scan",
+    "url": "https://www.kunsten.be/calls/",
+    "region": "eu",
+    "kind": "hub",
+    "tags": [
+      "photo",
+      "residency",
+      "curator"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "比利時法蘭德斯的徵件彙整",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "breedbeeld",
+    "name": "Breedbeeld Open Calls",
+    "country": "BE",
+    "tier": "scan",
+    "url": "https://breedbeeld.org/diensten/open-calls",
+    "region": "eu",
+    "kind": "hub",
+    "tags": [
+      "photo"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "比利時影像徵件彙整",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "oproepen-nl",
+    "name": "Oproepen voor kunstenaars",
+    "country": "NL",
+    "tier": "scan",
+    "url": "https://oproepenvoorkunstenaars.nl/nl/van-voor",
+    "region": "eu",
+    "kind": "hub",
+    "tags": [
+      "photo",
+      "residency"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "荷蘭藝術家徵件彙整",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "stroom-board",
+    "name": "Stroom Den Haag 布告欄",
+    "country": "NL",
+    "tier": "scan",
+    "url": "https://stroom.nl/stroom-voor-kunstenaars/bulletin-board",
+    "region": "eu",
+    "kind": "hub",
+    "tags": [
+      "photo",
+      "residency",
+      "curator"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "海牙，徵件與工作機會",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "commissions-1854",
+    "name": "1854 Commissions",
+    "country": "GB",
+    "tier": "scan",
+    "url": "https://www.1854.photography/commissions/",
+    "region": "global",
+    "kind": "org",
+    "tags": [
+      "photo"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "英國攝影雜誌的付費委託",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "fast-forward",
+    "name": "Fast Forward 女性攝影 徵件",
+    "country": "GB",
+    "tier": "scan",
+    "url": "https://fastforward.photography/opportunities-category/submission/",
+    "region": "global",
+    "kind": "hub",
+    "tags": [
+      "photo"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "女性與非二元攝影人",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "fomu-trigger",
+    "name": "FOMU Trigger 投稿",
+    "country": "BE",
+    "tier": "scan",
+    "url": "https://fomu.be/trigger/submissions",
+    "region": "eu",
+    "kind": "org",
+    "tags": [
+      "photo"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "安特衛普攝影博物館線上刊物，全年收件，確認稿費",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "exposure-fest",
+    "name": "Exposure Photography Festival",
+    "country": "CA",
+    "tier": "scan",
+    "url": "https://www.exposurephotofestival.com/international-open-call-2027",
+    "region": "global",
+    "kind": "org",
+    "tags": [
+      "photo"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "卡加利攝影節國際徵件",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "exp-photo-fest-calls",
+    "name": "Experimental Photo Festival 徵展頁",
+    "country": "ES",
+    "tier": "scan",
+    "url": "https://www.experimentalphotofestival.com/convocatoria-expos",
+    "region": "eu",
+    "kind": "org",
+    "tags": [
+      "photo"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "巴塞隆納實驗攝影節",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "emop-berlin",
+    "name": "EMOP Berlin",
+    "country": "DE",
+    "tier": "scan",
+    "url": "https://emop-berlin.eu/en/open-call/",
+    "region": "eu",
+    "kind": "org",
+    "tags": [
+      "photo"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "柏林歐洲攝影月",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "aphf-book",
+    "name": "Athens Photo Festival 攝影書",
+    "country": "GR",
+    "tier": "scan",
+    "url": "https://photofestival.gr/book-program-open-call/",
+    "region": "eu",
+    "kind": "org",
+    "tags": [
+      "photobook"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "雅典攝影節攝影書徵件",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "star-award",
+    "name": "Photographic Social Vision Star Photobook Dummy Award",
+    "country": "ES",
+    "tier": "scan",
+    "url": "https://www.fundacionpsv.org/en/star-award/",
+    "region": "eu",
+    "kind": "org",
+    "tags": [
+      "photobook"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "攝影書 dummy 獎",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "dewi-lewis",
+    "name": "Dewi Lewis Publishing 投稿",
+    "country": "GB",
+    "tier": "scan",
+    "url": "https://www.dewilewis.com/pages/submissions",
+    "region": "global",
+    "kind": "book",
+    "tags": [
+      "photobook"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "英國攝影書出版社",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "velvet-cell",
+    "name": "The Velvet Cell",
+    "country": "DE",
+    "tier": "scan",
+    "url": "https://thevelvetcell.com/info",
+    "region": "global",
+    "kind": "book",
+    "tags": [
+      "photobook"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "城市與建築主題攝影書",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "imageless",
+    "name": "假雜誌 Imageless 投稿",
+    "country": "CN",
+    "tier": "scan",
+    "url": "https://www.imageless.cn/pages/submissions",
+    "region": "asia",
+    "kind": "book",
+    "tags": [
+      "photobook"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "中國攝影書出版",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "cpr-curators",
+    "name": "Curatorial Program for Research",
+    "country": "US",
+    "tier": "scan",
+    "url": "https://curatorialprogram.org/",
+    "region": "global",
+    "kind": "org",
+    "tags": [
+      "curator"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "策展人研究駐村",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "aac-curating",
+    "name": "All About Curating 機會",
+    "country": "EU",
+    "tier": "scan",
+    "url": "https://www.allaboutcurating.com/curatorial-opportunities",
+    "region": "eu",
+    "kind": "hub",
+    "tags": [
+      "curator"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "策展機會彙整",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "gnews-1",
+    "name": "Google 新聞：攝影與視覺藝術徵件",
+    "country": "TW",
+    "tier": "scan",
+    "url": "https://news.google.com/rss/search?q=%28%22%E6%94%9D%E5%BD%B1%22+OR+%22%E8%A6%96%E8%A6%BA%E8%97%9D%E8%A1%93%22%29+%28%22%E5%89%B5%E4%BD%9C%E8%A3%9C%E5%8A%A9%22+OR+%22%E5%BE%B5%E4%BB%B6%22+OR+%22%E9%A7%90%E6%9D%91%22+OR+%22%E5%A7%94%E8%A8%97%E5%89%B5%E4%BD%9C%22%29+when%3A45d&gl=TW&hl=zh-Hant&ceid=TW%3Azh-Hant",
+    "region": "tw",
+    "kind": "hub",
+    "tags": [
+      "photo",
+      "residency",
+      "curator",
+      "photobook"
+    ],
+    "scanMethod": "rss",
+    "news": true,
+    "cadence": "thu",
+    "note": "只看近 45 天的報導，用來找清單以外的公告",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "gnews-19",
+    "name": "Google 新聞：台灣委託創作與作品購入",
+    "country": "TW",
+    "tier": "scan",
+    "url": "https://news.google.com/rss/search?q=%28%22%E5%BD%B1%E5%83%8F%E7%B4%80%E9%8C%84%22+OR+%22%E8%97%9D%E8%A1%93%E5%AE%B6%22+OR+%22%E6%94%9D%E5%BD%B1%22%29+%28%22%E5%BE%B5%E8%B3%BC%22+OR+%22%E5%A7%94%E8%A8%97%E5%89%B5%E4%BD%9C%22+OR+%22%E4%BD%9C%E5%93%81%E8%B3%BC%E5%85%A5%22+OR+%22%E5%85%AC%E9%96%8B%E5%BE%B5%E9%81%B8%22%29+when%3A45d&gl=TW&hl=zh-Hant&ceid=TW%3Azh-Hant",
+    "region": "tw",
+    "kind": "hub",
+    "tags": [
+      "photo",
+      "residency",
+      "curator",
+      "photobook"
+    ],
+    "scanMethod": "rss",
+    "news": true,
+    "cadence": "thu",
+    "note": "只看近 45 天的報導，用來找清單以外的公告",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "gnews-4",
+    "name": "Google 新聞：日文公募與駐村",
+    "country": "JP",
+    "tier": "scan",
+    "url": "https://news.google.com/rss/search?q=%28%22%E5%86%99%E7%9C%9F%22+OR+%22%E7%8F%BE%E4%BB%A3%E7%BE%8E%E8%A1%93%22%29+%28%22%E5%8A%A9%E6%88%90%E9%87%91%22+OR+%22%E5%85%AC%E5%8B%9F%22+OR+%22%E6%BB%9E%E5%9C%A8%E5%88%B6%E4%BD%9C%22+OR+%22%E5%88%B6%E4%BD%9C%E5%A7%94%E8%A8%97%22%29+when%3A45d&gl=JP&hl=ja-JP&ceid=JP%3Aja",
+    "region": "asia",
+    "kind": "hub",
+    "tags": [
+      "photo",
+      "residency",
+      "curator",
+      "photobook"
+    ],
+    "scanMethod": "rss",
+    "news": true,
+    "cadence": "thu",
+    "note": "只看近 45 天的報導，用來找清單以外的公告",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "gnews-3",
+    "name": "Google 新聞：英文徵件與獎助",
+    "tier": "scan",
+    "url": "https://news.google.com/rss/search?q=%28%22photography%22+OR+%22visual+artist%22%29+%28%22artist+grant%22+OR+%22open+call%22+OR+%22artist+residency%22+OR+%22artist+commission%22%29+when%3A45d&gl=US&hl=en-US&ceid=US%3Aen",
+    "region": "global",
+    "kind": "hub",
+    "tags": [
+      "photo",
+      "residency",
+      "curator",
+      "photobook"
+    ],
+    "scanMethod": "rss",
+    "news": true,
+    "cadence": "thu",
+    "note": "只看近 45 天的報導，用來找清單以外的公告",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "l-air",
+    "name": "L-AIR 姬路",
+    "country": "JP",
+    "tier": "rotate",
+    "url": "https://l-air.or.jp/",
+    "region": "asia",
+    "kind": "org",
+    "tags": [
+      "residency"
+    ],
+    "scanMethod": "official",
+    "cadence": "mon",
+    "note": "皮革駐村，一年四季",
+    "added": "2026-12-27",
+    "checked": "2026-12-27"
   }
 ];
 
@@ -3165,7 +3748,8 @@ self.OPPORTUNITIES = [
     "added": "2026-11-05",
     "checked": "2026-11-30",
     "url": "https://phmuseum.com/awards/barcelona-experimental-photo-festival-open-call-2027",
-    "estNote": "2027 為第 8 屆；2027 屆原訂 11/7 截止，後延至 11/24，依原訂日期推估"
+    "estNote": "2027 為第 8 屆；2027 屆原訂 11/7 截止，後延至 11/24，依原訂日期推估",
+    "amount": "酬勞 €150"
   },
   {
     "id": "acc-2027",
@@ -3204,7 +3788,9 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-14",
     "url": "https://www.asianculturalcouncil.org/grant-opportunities/grant-opportunities-hk",
     "estNote": "每年秋季徵件；依 2027 年度 2026/10/1–11/10 09:59（美東）收件、推薦信 11/16 截止推估",
-    "opensEst": "2027-10"
+    "opensEst": "2027-10",
+    "nat": "some",
+    "natNote": "限亞洲 25 國與美國的公民或永久居民"
   },
   {
     "id": "ronan-guillou",
@@ -3234,7 +3820,8 @@ self.OPPORTUNITIES = [
     "checked": "2026-11-30",
     "url": "https://theeyes.eu/en/the-eyes-lab/bourse-ronan-guillou/",
     "estNote": "2023 年起每年一屆，第 4 屆（2026/27）10/1–11/15 收件，依此推估",
-    "opensEst": "2027-10"
+    "opensEst": "2027-10",
+    "amount": "€4,000"
   },
   {
     "id": "villa-perochon",
@@ -3274,7 +3861,8 @@ self.OPPORTUNITIES = [
     "facilities": [
       "黑白暗房",
       "數位工作室"
-    ]
+    ],
+    "amount": "€800"
   },
   {
     "id": "sixi-air",
@@ -3383,7 +3971,8 @@ self.OPPORTUNITIES = [
     "source": "picter",
     "checked": "2026-11-30",
     "url": "https://site.picter.com/fotodoks-open-call-2027",
-    "estNote": "雙年展（2025、2027 屆），2027 屆於 2026/11/20 截止；下屆推估 2028 秋徵件、2029 展出"
+    "estNote": "雙年展（2025、2027 屆），2027 屆於 2026/11/20 截止；下屆推估 2028 秋徵件、2029 展出",
+    "amount": "酬勞 €500"
   },
   {
     "id": "skm-analog",
@@ -3416,7 +4005,8 @@ self.OPPORTUNITIES = [
     "estNote": "依 2027 屆（2026 年 9 到 11 月徵展、11/20 截止）推估，每年隨 ART TAIWAN｜SKM PHOTO 博覽會徵展",
     "changed": "2026-11-30",
     "changeNote": "已截止，改推估下一屆",
-    "opensEst": "2027-09"
+    "opensEst": "2027-09",
+    "nat": "check"
   },
   {
     "id": "boutographies",
@@ -3453,7 +4043,8 @@ self.OPPORTUNITIES = [
     "checked": "2026-11-30",
     "url": "https://phmuseum.com/awards/boutographies-open-call-2026",
     "estNote": "蒙佩利爾每年舉辦的攝影節（2001 年創立），依 2027 屆 7/6–11/22 收件推估",
-    "opensEst": "2027-07"
+    "opensEst": "2027-07",
+    "amount": "最高 €5,500"
   },
   {
     "id": "klpa",
@@ -3489,7 +4080,8 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-07",
     "url": "https://phmuseum.com/awards/klpa-portrait-prize-2026",
     "estNote": "依 2026 屆推估：9/25 開始收件，原截止延期至 11/28 23:59（吉隆坡時間）；下一屆尚未公告",
-    "opensEst": "2027-09"
+    "opensEst": "2027-09",
+    "amount": "首獎 €1,000"
   },
   {
     "id": "fotofestiwal",
@@ -3530,7 +4122,8 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-03",
     "periodFrom": "2028-06",
     "periodTo": "2028-06",
-    "url": "https://site.picter.com/fotofestiwal-open-call-2027"
+    "url": "https://site.picter.com/fotofestiwal-open-call-2027",
+    "amount": "酬勞 €1,000"
   },
   {
     "id": "arles-curatorial",
@@ -3568,7 +4161,8 @@ self.OPPORTUNITIES = [
     "periodFrom": "2028-01",
     "periodTo": "2028-09",
     "periodNote": "依上屆：研究六個月到夏天，9 月起製作",
-    "url": "https://www.rencontres-arles.com/fr/bourse-de-recherche-curatoriale-2027"
+    "url": "https://www.rencontres-arles.com/fr/bourse-de-recherche-curatoriale-2027",
+    "amount": "最高 €20,000"
   },
   {
     "id": "vital-impacts",
@@ -3605,7 +4199,8 @@ self.OPPORTUNITIES = [
     "prestige": 2,
     "source": "picter",
     "checked": "2026-12-03",
-    "url": "https://phmuseum.com/awards/vital-impacts-environmental-photography-grant-2027"
+    "url": "https://phmuseum.com/awards/vital-impacts-environmental-photography-grant-2027",
+    "amount": "$5,000 到 20,000"
   },
   {
     "id": "arles-discovery",
@@ -3649,7 +4244,8 @@ self.OPPORTUNITIES = [
     "periodFrom": "2028-07",
     "periodTo": "2028-10",
     "periodNote": "依上屆推估：1 月公布入圍；入選展於亞爾攝影節期間（7 到 10 月）。2027 屆已於 2026/12/8 截止，2027/1 公布入圍",
-    "opensEst": "2027-10"
+    "opensEst": "2027-10",
+    "amount": "獎金 €15,000"
   },
   {
     "id": "rotterdam-photo",
@@ -3772,7 +4368,8 @@ self.OPPORTUNITIES = [
     "durationBands": [
       "中期"
     ],
-    "fundingBand": "full"
+    "fundingBand": "full",
+    "amount": "製作費 RMB 1 萬"
   },
   {
     "id": "kranj-foto",
@@ -3818,7 +4415,8 @@ self.OPPORTUNITIES = [
     "results": "2027-02-15",
     "periodFrom": "2027-08",
     "periodTo": "2027-09",
-    "periodNote": "2027 年 8–9 月於克拉尼展出，開幕週在 8 月"
+    "periodNote": "2027 年 8–9 月於克拉尼展出，開幕週在 8 月",
+    "amount": "首獎 €1,000"
   },
   {
     "id": "hk-photobook-dummy",
@@ -3856,7 +4454,8 @@ self.OPPORTUNITIES = [
     "url": "https://hkphotobookfest.org/?page_id=2279",
     "results": "2027-04",
     "delivery": "arrival",
-    "deadlineNote": "實體書與登記證明須在此時前送達，郵戳不算。入圍後 21 天內第二本也須送達。"
+    "deadlineNote": "實體書與登記證明須在此時前送達，郵戳不算。入圍後 21 天內第二本也須送達。",
+    "amount": "首獎最高 HK$2 萬"
   },
   {
     "id": "fire-station-curator",
@@ -3899,7 +4498,8 @@ self.OPPORTUNITIES = [
       21,
       28
     ],
-    "flexible": true
+    "flexible": true,
+    "amount": "津貼 €300"
   },
   {
     "id": "arcathens",
@@ -3937,7 +4537,8 @@ self.OPPORTUNITIES = [
     "durationDays": [
       90,
       90
-    ]
+    ],
+    "amount": "$3,000 加週津貼"
   },
   {
     "id": "hangar-lisbon",
@@ -4017,7 +4618,8 @@ self.OPPORTUNITIES = [
     "feeAmount": 35,
     "feeCurrency": "EUR",
     "feeNote": "上屆 €35",
-    "opensEst": "2027-09"
+    "opensEst": "2027-09",
+    "amount": "獎金 €2,000"
   },
   {
     "id": "goma-curator",
@@ -4055,7 +4657,8 @@ self.OPPORTUNITIES = [
     "added": "2026-11-05",
     "checked": "2026-11-30",
     "url": "https://www.iktsite.org/news/goma-2027-emerging-curator-award",
-    "estNote": "每年辦（2025、2026、2027 屆都有），依 2027 屆 11/23 20:00 截止推估；得主隔年 3 月前後展出"
+    "estNote": "每年辦（2025、2026、2027 屆都有），依 2027 屆 11/23 20:00 截止推估；得主隔年 3 月前後展出",
+    "amount": "策展費 €2,000"
   },
   {
     "id": "ongoing-air-award",
@@ -4266,7 +4869,8 @@ self.OPPORTUNITIES = [
     "url": "https://www.fondationfrancoisschneider.org/en/contemporary-talents-competition/contemporary-talents-competition-water-wattwiller/",
     "estNote": "2011 年起每年一屆，每屆主題不同；第 16 屆（水）2026/9/23–11/27 收件，依此推估",
     "anyMedium": true,
-    "opensEst": "2027-09"
+    "opensEst": "2027-09",
+    "amount": "最高 €15,000"
   },
   {
     "id": "residency-2200",
@@ -4307,7 +4911,8 @@ self.OPPORTUNITIES = [
     "durationDays": [
       70,
       98
-    ]
+    ],
+    "amount": "每月 CHF 500"
   },
   {
     "id": "wpp",
@@ -4351,7 +4956,8 @@ self.OPPORTUNITIES = [
     "changeNote": "已正式公告",
     "results": "2027-04-08",
     "periodFrom": "2027-04-23",
-    "periodNote": "4/8 公布得獎者、4/22 公布年度照片；阿姆斯特丹主展 2027/4/23 開幕，閉幕日未公布"
+    "periodNote": "4/8 公布得獎者、4/22 公布年度照片；阿姆斯特丹主展 2027/4/23 開幕，閉幕日未公布",
+    "amount": "獎金 €1,000 起"
   },
   {
     "id": "pbm-dummy",
@@ -4426,7 +5032,9 @@ self.OPPORTUNITIES = [
     ],
     "prestige": 1,
     "checked": "2026-12-07",
-    "url": "https://www.hyperwavemit.com/opencalls"
+    "url": "https://www.hyperwavemit.com/opencalls",
+    "nat": "any",
+    "amount": "每日 NT$800"
   },
   {
     "id": "luma-dummy",
@@ -4461,7 +5069,8 @@ self.OPPORTUNITIES = [
     "added": "2026-11-05",
     "checked": "2026-11-30",
     "url": "https://phmuseum.com/awards/luma-rencontres-dummy-book-award-2026",
-    "opensEst": "2027-03"
+    "opensEst": "2027-03",
+    "amount": "製作費 €25,000"
   },
   {
     "id": "mack-debut",
@@ -4576,7 +5185,8 @@ self.OPPORTUNITIES = [
     "durationDays": [
       91,
       91
-    ]
+    ],
+    "amount": "藝術家 €8,478"
   },
   {
     "id": "paris-aperture",
@@ -4611,7 +5221,8 @@ self.OPPORTUNITIES = [
     "added": "2026-11-05",
     "checked": "2026-11-30",
     "url": "https://phmuseum.com/awards/2026-paris-photo-aperture-photobook-awards",
-    "opensEst": "2027-06"
+    "opensEst": "2027-06",
+    "amount": "獎金 $10,000"
   },
   {
     "id": "mmca-changdong",
@@ -4654,7 +5265,9 @@ self.OPPORTUNITIES = [
       71,
       71
     ],
-    "flexible": true
+    "flexible": true,
+    "nat": "some",
+    "natNote": "韓國籍不能申請"
   },
   {
     "id": "kg-select",
@@ -4725,7 +5338,8 @@ self.OPPORTUNITIES = [
     "prestige": 2,
     "added": "2026-11-05",
     "checked": "2026-11-30",
-    "url": "https://threeshadows.cn/jimei-arles/space-on-paper"
+    "url": "https://threeshadows.cn/jimei-arles/space-on-paper",
+    "amount": "獎金 RMB 1 萬"
   },
   {
     "id": "angkor-workshops",
@@ -4795,7 +5409,8 @@ self.OPPORTUNITIES = [
     "durationDays": [
       30,
       90
-    ]
+    ],
+    "amount": "研究費 ¥20 萬"
   },
   {
     "id": "foam-talent",
@@ -4834,7 +5449,8 @@ self.OPPORTUNITIES = [
     "source": "picter",
     "checked": "2026-12-21",
     "url": "https://www.foam.org/talent",
-    "opensEst": "2027-10"
+    "opensEst": "2027-10",
+    "amount": "€1,600"
   },
   {
     "id": "air-taipei",
@@ -4861,7 +5477,7 @@ self.OPPORTUNITIES = [
       "studio"
     ],
     "offers": "國外出訪：合作機構的免費住宿與工作室、台灣來回經濟艙機票、創作補助 NT$10 萬（2027 年度出訪機構：TOKAS、MMCA 高陽、韓國虹梯、大邱藝術發電所、泰國 Silpakorn、加拿大魁北克、德國德勒斯登、瑞士 Atelier Mondial、澳洲 PICA、英國 Platform Asia＋East Street Arts）；國內進駐：寶藏巖工作室兼住宿、創作補助 NT$7.2 萬",
-    "eligibility": "國外出訪：中華民國國籍成年人，限個人；國內進駐：中華民國國籍、3 年以上創作經驗、非在學（碩博士生可）；2024–2026 年受過該單位進駐獎助者不能申請；同年度只能選一類",
+    "eligibility": "國際來訪：外籍藝術家；國外出訪：中華民國國籍成年人，限個人；國內進駐：中華民國國籍、3 年以上創作經驗、非在學（碩博士生可）；2024–2026 年受過該單位進駐獎助者不能申請；同年度只能選一類",
     "twEligible": "yes",
     "twNote": "本國籍看「國外出訪」或「國內進駐」，「國際來訪」限外籍",
     "requirements": [
@@ -4875,7 +5491,9 @@ self.OPPORTUNITIES = [
     "changeNote": "補上 2027 年度簡章內容",
     "checked": "2026-12-14",
     "url": "https://www.artistvillage.org/",
-    "studentRule": "check"
+    "studentRule": "check",
+    "nat": "any",
+    "natNote": "外籍請報「國際來訪」類"
   },
   {
     "id": "de-ateliers",
@@ -5007,7 +5625,8 @@ self.OPPORTUNITIES = [
     "durationDays": [
       365,
       730
-    ]
+    ],
+    "amount": "年津貼 €21,600"
   },
   {
     "id": "de-appel",
@@ -5079,7 +5698,9 @@ self.OPPORTUNITIES = [
       60,
       90
     ],
-    "studentRule": "graduate"
+    "studentRule": "graduate",
+    "nat": "any",
+    "amount": "每日 NT$800"
   },
   {
     "id": "jimei-curatorial",
@@ -5117,7 +5738,10 @@ self.OPPORTUNITIES = [
     "prestige": 2,
     "added": "2026-11-05",
     "checked": "2026-11-30",
-    "url": "https://threeshadows.cn/jimei-arles/curatorial-award/2024-open-call"
+    "url": "https://threeshadows.cn/jimei-arles/curatorial-award/2024-open-call",
+    "nat": "some",
+    "natNote": "限中國大陸、港澳、台灣",
+    "amount": "首獎 RMB 10 萬"
   },
   {
     "id": "smith-grant",
@@ -5157,7 +5781,8 @@ self.OPPORTUNITIES = [
     "added": "2026-11-05",
     "checked": "2026-11-30",
     "url": "https://www.smithfund.org/eugene-smith-grant",
-    "opensEst": "2027-07"
+    "opensEst": "2027-07",
+    "amount": "首獎 US$30,000"
   },
   {
     "id": "young-portfolio",
@@ -5232,7 +5857,8 @@ self.OPPORTUNITIES = [
     "durationDays": [
       61,
       91
-    ]
+    ],
+    "amount": "製作費 ¥30 萬"
   },
   {
     "id": "bellagio",
@@ -5311,7 +5937,9 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-07",
     "url": "https://taa.tfam.museum/",
     "anyMedium": true,
-    "opensEst": "2027-05"
+    "opensEst": "2027-05",
+    "nat": "tw-res",
+    "amount": "首獎 NT$55 萬"
   },
   {
     "id": "tfam-solo",
@@ -5344,7 +5972,9 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-07",
     "url": "https://www.tfam.museum/News/News_page.aspx?id=2062&ddlLang=zh-tw",
     "anyMedium": true,
-    "opensEst": "2027-03"
+    "opensEst": "2027-03",
+    "nat": "tw-res",
+    "amount": "製作費 NT$40 萬"
   },
   {
     "id": "kaohsiung-award",
@@ -5375,7 +6005,9 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-07",
     "url": "https://awardkmfa.org.tw",
     "anyMedium": true,
-    "opensEst": "2027-10"
+    "opensEst": "2027-10",
+    "nat": "tw-res",
+    "amount": "首獎 NT$50 萬"
   },
   {
     "id": "terrada-art-award",
@@ -5418,7 +6050,8 @@ self.OPPORTUNITIES = [
     "url": "https://www.terradaartaward.com/ja/",
     "anyMedium": true,
     "results": "2027-10-13",
-    "periodNote": "初審 2027/5/20 公布，展覽計畫 7/12 前交"
+    "periodNote": "初審 2027/5/20 公布，展覽計畫 7/12 前交",
+    "amount": "製作費 ¥300 萬"
   },
   {
     "id": "bug-art-award",
@@ -5456,7 +6089,8 @@ self.OPPORTUNITIES = [
     "added": "2026-12-15",
     "checked": "2026-12-15",
     "url": "https://bug.art/award/bug-art-award-5/",
-    "anyMedium": true
+    "anyMedium": true,
+    "amount": "製作費 ¥20 萬"
   },
   {
     "id": "apexart-intl",
@@ -5487,7 +6121,8 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-21",
     "url": "https://apexart.org/opencalls.php",
     "estNote": "官網目前只列紐約場；彙整站 artdeadline 引述下一輪國際場為 2027/2/1–3/1，往年也都是 2 月整個月收件",
-    "opensEst": "2027-02"
+    "opensEst": "2027-02",
+    "amount": "預算 US$10,000"
   },
   {
     "id": "ntcam-annual",
@@ -5525,7 +6160,9 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-07",
     "url": "https://admin.ntcart.museum/Upload/E2507006/detail/TW/file/2026NTCAM年度申請展簡章.pdf",
     "anyMedium": true,
-    "opensEst": "2027-07"
+    "opensEst": "2027-07",
+    "nat": "tw-res",
+    "amount": "製作費 NT$50 萬"
   },
   {
     "id": "ontheroad-space",
@@ -5561,7 +6198,8 @@ self.OPPORTUNITIES = [
     "added": "2026-11-05",
     "checked": "2026-11-05",
     "url": "https://artemperor.tw/resources/978",
-    "anyMedium": true
+    "anyMedium": true,
+    "nat": "any"
   },
   {
     "id": "soulangh-air",
@@ -5601,7 +6239,9 @@ self.OPPORTUNITIES = [
     "opensEst": "2027-07",
     "durationBands": [
       "中期"
-    ]
+    ],
+    "nat": "any",
+    "amount": "每日 NT$1,000"
   },
   {
     "id": "aperture-portfolio",
@@ -5644,7 +6284,8 @@ self.OPPORTUNITIES = [
     "source": "picter",
     "added": "2026-11-18",
     "checked": "2026-12-24",
-    "url": "https://aperture.org/calls-for-entry/portfolio-prize/"
+    "url": "https://aperture.org/calls-for-entry/portfolio-prize/",
+    "amount": "首獎 US$5,000"
   },
   {
     "id": "belfast-photo",
@@ -5688,7 +6329,8 @@ self.OPPORTUNITIES = [
     "results": "2027-03",
     "periodFrom": "2027-06-03",
     "periodTo": "2027-06-27",
-    "periodNote": "2027/3 底或 4 月初 email 通知結果；攝影節 6/3–27"
+    "periodNote": "2027/3 底或 4 月初 email 通知結果；攝影節 6/3–27",
+    "amount": "獎金 £2,000"
   },
   {
     "id": "chico-review",
@@ -5870,7 +6512,8 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-24",
     "source": "picter",
     "changed": "2026-12-21",
-    "changeNote": "延期至 12/31（Picter 投件頁已改，官網仍寫 12/20）"
+    "changeNote": "延期至 12/31（Picter 投件頁已改，官網仍寫 12/20）",
+    "amount": "€500 到 1,000"
   },
   {
     "id": "luis-ferreira-alves",
@@ -5911,7 +6554,8 @@ self.OPPORTUNITIES = [
     "results": "2027-04-25",
     "periodFrom": "2027-07",
     "periodTo": "2027-07",
-    "periodNote": "2027/3 選出決選，4/25 公布結果，7 月展覽與頒獎"
+    "periodNote": "2027/3 選出決選，4/25 公布結果，7 月展覽與頒獎",
+    "amount": "首獎 €10,000"
   },
   {
     "id": "queer-festival-heidelberg",
@@ -5990,7 +6634,8 @@ self.OPPORTUNITIES = [
     "source": "picter",
     "results": "2027-03",
     "periodFrom": "2027-07",
-    "periodNote": "2027 年 3 月公布結果，7 月巡迴聯展在巴塞隆納開幕"
+    "periodNote": "2027 年 3 月公布結果，7 月巡迴聯展在巴塞隆納開幕",
+    "amount": "製作費 €300"
   },
   {
     "id": "stadtmuseum-aop",
@@ -6035,7 +6680,8 @@ self.OPPORTUNITIES = [
     "periodTo": "2028-03",
     "periodNote": "2027 年 4 月起執行一年；成果展在博物館 2031 年重新開館後",
     "url": "https://site.picter.com/muenchner-stadtmuseum-artists-on-photography-2027-2028",
-    "results": "2027-04"
+    "results": "2027-04",
+    "amount": "酬勞 €8,000"
   },
   {
     "id": "solitude",
@@ -6078,7 +6724,8 @@ self.OPPORTUNITIES = [
       180,
       270
     ],
-    "studentRule": "phd"
+    "studentRule": "phd",
+    "amount": "每月 €1,300"
   },
   {
     "id": "noorderlicht",
@@ -6118,7 +6765,8 @@ self.OPPORTUNITIES = [
     "periodFrom": "2029-09",
     "periodNote": "依上屆推估，約 9 月開幕",
     "url": "https://noorderlicht.com/en/updates/open-call-noorderlicht-bi%C3%ABnnale-play-2027",
-    "estNote": "雙年展；2027 屆（PLAY!）於 2026/12/15 23:59 截止，依此推估 2029 屆約 2028 年底徵件"
+    "estNote": "雙年展；2027 屆（PLAY!）於 2026/12/15 23:59 截止，依此推估 2029 屆約 2028 年底徵件",
+    "amount": "酬勞 €640 起"
   },
   {
     "id": "photoville",
@@ -6194,7 +6842,8 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-03",
     "periodFrom": "2028-08",
     "periodTo": "2028-11",
-    "url": "https://visit-energy.com/en/programme"
+    "url": "https://visit-energy.com/en/programme",
+    "amount": "€20,000"
   },
   {
     "id": "arcus-research-winter",
@@ -6287,7 +6936,9 @@ self.OPPORTUNITIES = [
       30,
       60
     ],
-    "flexible": true
+    "flexible": true,
+    "nat": "any",
+    "amount": "材料費 NT$2 萬"
   },
   {
     "id": "kdmofa-tokyo",
@@ -6333,7 +6984,8 @@ self.OPPORTUNITIES = [
     "periodTo": "2027-11",
     "periodNote": "6–8 月或 9–11 月擇一，暫定",
     "changed": "2026-12-26",
-    "changeNote": "更正資格：限北藝大在學或畢業"
+    "changeNote": "更正資格：限北藝大在學或畢業",
+    "nat": "tw"
   },
   {
     "id": "kdmofa-seoul",
@@ -6375,7 +7027,8 @@ self.OPPORTUNITIES = [
       90
     ],
     "flexible": true,
-    "deadlineNote": "官網沒寫幾點"
+    "deadlineNote": "官網沒寫幾點",
+    "nat": "tw"
   },
   {
     "id": "hsinchu-curator",
@@ -6416,7 +7069,10 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-16",
     "periodFrom": "2027-10-05",
     "periodTo": "2027-12-12",
-    "results": "2027-02"
+    "results": "2027-02",
+    "nat": "tw-res",
+    "natNote": "外籍要有居留證並在台實際居住 5 年以上",
+    "amount": "最高 NT$100 萬"
   },
   {
     "id": "absolute-criticism",
@@ -6453,7 +7109,9 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-24",
     "periodFrom": "2027-02",
     "periodTo": "2027-10",
-    "results": "2027-01"
+    "results": "2027-01",
+    "nat": "any",
+    "amount": "稿酬 NT$1 萬"
   },
   {
     "id": "aiav-fellowship",
@@ -6536,7 +7194,8 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-26",
     "results": "2027-04",
     "delivery": "arrival",
-    "deadlineNote": "實體書與登記證明須在此時前送達，郵戳不算。入圍後 21 天內第二本也須送達。"
+    "deadlineNote": "實體書與登記證明須在此時前送達，郵戳不算。入圍後 21 天內第二本也須送達。",
+    "amount": "首獎最高 HK$3,000"
   },
   {
     "id": "mmca-researcher",
@@ -6579,7 +7238,10 @@ self.OPPORTUNITIES = [
       70,
       70
     ],
-    "flexible": true
+    "flexible": true,
+    "nat": "some",
+    "natNote": "韓國籍不能申請",
+    "amount": "每月 ₩120 萬"
   },
   {
     "id": "faam-air",
@@ -6625,7 +7287,8 @@ self.OPPORTUNITIES = [
       70,
       90
     ],
-    "flexible": true
+    "flexible": true,
+    "amount": "製作費 ¥50 萬"
   },
   {
     "id": "parasite-workshops",
@@ -6745,7 +7408,9 @@ self.OPPORTUNITIES = [
     "durationBands": [
       "中期"
     ],
-    "flexible": true
+    "flexible": true,
+    "nat": "any",
+    "amount": "最高 NT$60 萬"
   },
   {
     "region": "tw",
@@ -6780,7 +7445,9 @@ self.OPPORTUNITIES = [
     "periodFrom": "2028-03",
     "periodTo": "2028-04",
     "url": "https://culture.skm.com.tw/ActEvent/Cweb/?ActUUID=807a24b9-5380-41f0-96e2-b98636e0267e",
-    "opensEst": "2027-09"
+    "opensEst": "2027-09",
+    "nat": "any",
+    "amount": "首獎 US$5,000"
   },
   {
     "region": "tw",
@@ -6810,7 +7477,9 @@ self.OPPORTUNITIES = [
     "reqNote": "官網只寫收件期間與名額，簡章未查到；請看 SKM PHOTO 國際攝影系列活動頁",
     "prestige": 2,
     "url": "https://culture.skm.com.tw/ActEvent/Cweb/?ActUUID=807a24b9-5380-41f0-96e2-b98636e0267e",
-    "opensEst": "2027-09"
+    "opensEst": "2027-09",
+    "nat": "check",
+    "amount": "NT$50 萬"
   },
   {
     "region": "tw",
@@ -6850,7 +7519,10 @@ self.OPPORTUNITIES = [
     "prestige": 1,
     "periodNote": "2027 年度分三期：1/4–4/9、4/7–7/6、5/31–8/30，擇一",
     "url": "https://air-culture.tainan.gov.tw/index.php?inter=news&id=1&did=6",
-    "opensEst": "2027-07"
+    "opensEst": "2027-07",
+    "nat": "check",
+    "natNote": "官網沒寫國籍限制",
+    "amount": "每日 NT$1,000"
   },
   {
     "region": "tw",
@@ -6885,7 +7557,8 @@ self.OPPORTUNITIES = [
     ],
     "prestige": 2,
     "url": "https://www.tnam.museum/exhibition/exhibition-application",
-    "opensEst": "2027-05"
+    "opensEst": "2027-05",
+    "nat": "tw"
   },
   {
     "region": "global",
@@ -6924,7 +7597,8 @@ self.OPPORTUNITIES = [
     "prestige": 2,
     "url": "https://www.hccc.gov.tw/Utility/DisplayFile?id=15397",
     "opensEst": "2027-09",
-    "studentRule": "check"
+    "studentRule": "check",
+    "nat": "tw"
   },
   {
     "region": "tw",
@@ -6968,7 +7642,9 @@ self.OPPORTUNITIES = [
       120,
       120
     ],
-    "flexible": true
+    "flexible": true,
+    "nat": "any",
+    "amount": "NT$5 萬加住宿費"
   },
   {
     "region": "tw",
@@ -7009,7 +7685,10 @@ self.OPPORTUNITIES = [
     "periodNote": "2027 年度：6 月底到 9 月、9 月底到 12 月底兩期",
     "url": "https://www.kingcarart.org.tw/projects-detail/199",
     "opensEst": "2027-08",
-    "flexible": true
+    "flexible": true,
+    "nat": "tw-res",
+    "natNote": "外籍要有居留證或工作許可",
+    "amount": "NT$5 萬"
   },
   {
     "id": "tcam-all-welcome",
@@ -7051,7 +7730,9 @@ self.OPPORTUNITIES = [
     "periodNote": "2028 年下半年，實際檔期由館方安排",
     "results": "2027-03-15",
     "url": "https://www.tcam.museum/zh/news/opencallfor2028-ag",
-    "anyMedium": true
+    "anyMedium": true,
+    "nat": "any",
+    "amount": "最高 NT$100 萬"
   },
   {
     "id": "tcam-art-supporting",
@@ -7093,7 +7774,9 @@ self.OPPORTUNITIES = [
     "periodTo": "2028-06",
     "periodNote": "2028 年上半年，實際檔期由館方安排",
     "results": "2027-03-15",
-    "url": "https://www.tcam.museum/zh/news/opencallfor2028-ag"
+    "url": "https://www.tcam.museum/zh/news/opencallfor2028-ag",
+    "nat": "any",
+    "amount": "最高 NT$100 萬"
   },
   {
     "id": "tokas-icr",
@@ -7139,7 +7822,8 @@ self.OPPORTUNITIES = [
     "results": "2027-10",
     "url": "https://www.tokyoartsandspace.jp/en/archive/application/2026/20260430-317.html",
     "opensEst": "2027-05",
-    "studentRule": "candidate"
+    "studentRule": "candidate",
+    "amount": "計畫費 ¥30 萬"
   },
   {
     "id": "arko-art-studio",
@@ -7185,7 +7869,8 @@ self.OPPORTUNITIES = [
     "periodNote": "依上屆推估：3–7 月或 8–12 月擇一期",
     "results": "2027-03",
     "url": "https://www.arko.or.kr/artcenter/board/view/503?cid=716979",
-    "opensEst": "2027-02"
+    "opensEst": "2027-02",
+    "amount": "每月 ₩100 萬"
   },
   {
     "id": "foto-bali-festival",
@@ -7261,7 +7946,8 @@ self.OPPORTUNITIES = [
     "prestige": 2,
     "added": "2026-12-07",
     "checked": "2026-12-07",
-    "url": "https://www.mplus.org.hk/en/awards-and-fellowships/sigg-fellowship-for-chinese-art-research"
+    "url": "https://www.mplus.org.hk/en/awards-and-fellowships/sigg-fellowship-for-chinese-art-research",
+    "amount": "HK$20 萬"
   },
   {
     "id": "poyi",
@@ -7300,7 +7986,8 @@ self.OPPORTUNITIES = [
     "source": "picter",
     "added": "2026-12-14",
     "checked": "2026-12-24",
-    "url": "https://poy.org/84/rules.html"
+    "url": "https://poy.org/84/rules.html",
+    "amount": "獎金 US$1,000"
   },
   {
     "id": "sipf",
@@ -7334,7 +8021,8 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-14",
     "estNote": "雙年展；第 10 屆（2026）4/8 開放，PhMuseum 列 5/17 截止，Picter 顯示 5/31 23:59（新加坡時間），依此推估 2028 年第 11 屆",
     "url": "https://site.picter.com/sipf-opencall-2026",
-    "opensEst": "2028-04"
+    "opensEst": "2028-04",
+    "amount": "獎金 S$2,000"
   },
   {
     "id": "co-berlin-talent",
@@ -7371,7 +8059,8 @@ self.OPPORTUNITIES = [
     "periodNote": "2027 春季由評審選出得主",
     "url": "https://site.picter.com/c-o-berlin-talent-award-2028-artist",
     "added": "2026-12-21",
-    "checked": "2026-12-24"
+    "checked": "2026-12-24",
+    "amount": "獎金 €5,000"
   },
   {
     "id": "delfina-taiwan",
@@ -7408,7 +8097,9 @@ self.OPPORTUNITIES = [
     "durationDays": [
       84,
       84
-    ]
+    ],
+    "nat": "tw",
+    "amount": "每日 £35"
   },
   {
     "id": "quai-branly-photo",
@@ -7448,7 +8139,10 @@ self.OPPORTUNITIES = [
     "prestige": 2,
     "url": "https://www.quaibranly.fr/en/node/6542",
     "added": "2026-12-21",
-    "checked": "2026-12-21"
+    "checked": "2026-12-21",
+    "nat": "some",
+    "natNote": "限非歐洲攝影師",
+    "amount": "€30,000"
   },
   {
     "id": "fotografia-europea",
@@ -7493,7 +8187,8 @@ self.OPPORTUNITIES = [
     "periodNote": "2 月中前公布結果",
     "url": "https://www.fotografiaeuropea.it/fe2027-open-call/",
     "added": "2026-12-21",
-    "checked": "2026-12-21"
+    "checked": "2026-12-21",
+    "amount": "製作費 €3,000"
   },
   {
     "id": "fesk-book-award",
@@ -7616,7 +8311,8 @@ self.OPPORTUNITIES = [
     "durationDays": [
       150,
       150
-    ]
+    ],
+    "amount": "津貼 ₩250 萬"
   },
   {
     "id": "cmp-eda",
@@ -7653,7 +8349,8 @@ self.OPPORTUNITIES = [
     "periodNote": "6 月中或 7 月中起展出",
     "results": "2027-03",
     "url": "https://cmp-inspiration.org.tw/eda-call/",
-    "anyMedium": true
+    "anyMedium": true,
+    "nat": "check"
   },
   {
     "id": "huashan-visual",
@@ -7692,7 +8389,9 @@ self.OPPORTUNITIES = [
     "results": "2027-02-26",
     "changed": "2026-11-30",
     "changeNote": "第一梯截止改為 2/11",
-    "anyMedium": true
+    "anyMedium": true,
+    "nat": "tw-res",
+    "amount": "最高 NT$30 萬"
   },
   {
     "id": "kingcar-gallery",
@@ -7727,7 +8426,8 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-07",
     "url": "https://www.kingcarart.org.tw/projects-detail/197",
     "anyMedium": true,
-    "opensEst": "2027-06"
+    "opensEst": "2027-06",
+    "nat": "check"
   },
   {
     "id": "chengmei-gallery",
@@ -7758,7 +8458,8 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-07",
     "url": "https://www.cna.com.tw/postwrite/chi/437782",
     "anyMedium": true,
-    "opensEst": "2027-07"
+    "opensEst": "2027-07",
+    "nat": "any"
   },
   {
     "id": "aoyf",
@@ -7797,7 +8498,8 @@ self.OPPORTUNITIES = [
     "added": "2026-11-05",
     "checked": "2026-12-14",
     "url": "https://site.picter.com/aoyf-prize-2027",
-    "estNote": "依第七屆 2026/12/20 23:59（蘇黎世時間）截止推估；官方沒寫明是否每年舉辦"
+    "estNote": "依第七屆 2026/12/20 23:59（蘇黎世時間）截止推估；官方沒寫明是否每年舉辦",
+    "amount": "首獎 CHF 10,000"
   },
   {
     "id": "rokko-meets-art",
@@ -7832,7 +8534,8 @@ self.OPPORTUNITIES = [
     "prestige": 2,
     "added": "2026-12-22",
     "checked": "2026-12-22",
-    "url": "https://rokkomeetsart.jp/koubo/"
+    "url": "https://rokkomeetsart.jp/koubo/",
+    "amount": "製作費 ¥30 萬"
   },
   {
     "id": "otte1",
@@ -7949,7 +8652,9 @@ self.OPPORTUNITIES = [
     "prestige": 2,
     "added": "2026-12-22",
     "checked": "2026-12-22",
-    "url": "https://www.culture.ntpc.gov.tw/xceventsnews/cont?xsmsid=0G295700334178642420&qcat=0G295700339806157906&sid=0Q351573863990807814"
+    "url": "https://www.culture.ntpc.gov.tw/xceventsnews/cont?xsmsid=0G295700334178642420&qcat=0G295700339806157906&sid=0Q351573863990807814",
+    "nat": "check",
+    "natNote": "個人限台灣籍，學生組國籍待確認"
   },
   {
     "id": "hanpaoteh-open-call",
@@ -7986,7 +8691,8 @@ self.OPPORTUNITIES = [
     "prestige": 1,
     "added": "2026-12-22",
     "checked": "2026-12-24",
-    "url": "https://hptmm.tnnua.edu.tw/p/412-1074-4033.php?Lang=zh-tw"
+    "url": "https://hptmm.tnnua.edu.tw/p/412-1074-4033.php?Lang=zh-tw",
+    "nat": "tw"
   },
   {
     "id": "moc-made-in-taiwan",
@@ -8031,7 +8737,9 @@ self.OPPORTUNITIES = [
     "reqNote": "網址為新北市文化局轉知頁（附簡章 PDF），正式申請在文化部獎補助資訊網",
     "anyMedium": true,
     "added": "2026-12-24",
-    "checked": "2026-12-24"
+    "checked": "2026-12-24",
+    "nat": "tw",
+    "amount": "補助 NT$10 萬"
   },
   {
     "id": "clab-creators",
@@ -8066,7 +8774,10 @@ self.OPPORTUNITIES = [
     "url": "https://open-call.clab.org.tw/brd/creators-2027/",
     "anyMedium": true,
     "added": "2026-12-24",
-    "checked": "2026-12-25"
+    "checked": "2026-12-25",
+    "nat": "check",
+    "natNote": "往年限台灣籍，今年待確認",
+    "amount": "最高 NT$60 萬"
   },
   {
     "id": "hasselblad-photobook",
@@ -8081,30 +8792,30 @@ self.OPPORTUNITIES = [
     "region": "eu",
     "country": "SE",
     "place": "瑞典哥德堡（Picter 線上投件）",
-    "deadline": "2027-04-01",
-    "dueTime": "23:59",
-    "tz": "Europe/Stockholm",
-    "status": "estimated",
-    "opensEst": "2027-01",
-    "estNote": "2026 屆 1/7 開放、4/1 23:59 截止；Picter 顯示 2027 屆 2026/12/31 23:01 UTC（瑞典 1/1）開放，截止日待公告，先依上屆推估",
+    "deadline": "2027-03-15",
+    "status": "open",
     "fee": "free",
     "gives": [
       "money",
       "publish"
     ],
-    "offers": "依 2026 屆：兩名各 SEK 100,000；書中需標註基金會為共同出資並放 logo，出版後交 5 本簽名書，需參加基金會相關活動",
-    "eligibility": "2025 年起開放國際申請，個人或團體皆可；補助尚未出版、已大致完成編輯與設計的攝影書計畫，不追溯補助已出版的書",
+    "offers": "2027 年選兩名，各 SEK 100,000。依 2026 屆：書中需標註基金會為共同出資並放 logo，出版後交 5 本簽名書，需參加基金會相關活動",
+    "eligibility": "開放國際申請，個人或團體皆可；補助尚未出版、已大致完成編輯與設計的攝影書計畫，不追溯補助已出版的書",
     "twEligible": "yes",
     "requirements": [
-      "依上屆：PDF 數位 dummy",
-      "依上屆：英文計畫說明（書中文字為其他語言時附翻譯）",
+      "PDF 數位 dummy",
+      "英文計畫說明（書可以是任何語言）",
       "依上屆：封面或實體 dummy 照片 JPG",
       "說明 dummy 是實體或以數位、AI 工具製作"
     ],
     "prestige": 2,
     "url": "https://www.hasselbladfoundation.org/en/stipend/photo-book-fellowships/",
     "added": "2026-12-24",
-    "checked": "2026-12-24"
+    "checked": "2026-12-27",
+    "amount": "SEK 100,000",
+    "deadlineNote": "2027/1/1 開始收件；官網沒寫幾點",
+    "changed": "2026-12-27",
+    "changeNote": "正式公告：1/1 到 3/15 收件（原本推估 4/1）"
   },
   {
     "id": "phmuseum-grant",
@@ -8144,7 +8855,8 @@ self.OPPORTUNITIES = [
     "periodNote": "3 月評審，4 月公布入圍",
     "url": "https://phmuseum.com/awards/phmuseum-2027-photography-grant",
     "added": "2026-12-24",
-    "checked": "2026-12-25"
+    "checked": "2026-12-25",
+    "amount": "首獎 €5,000"
   },
   {
     "id": "jiawo-art-project",
@@ -8182,7 +8894,9 @@ self.OPPORTUNITIES = [
     "reqNote": "網址為 TASA 轉貼頁，主辦方簡章為 Google 文件",
     "anyMedium": true,
     "added": "2026-12-24",
-    "checked": "2026-12-24"
+    "checked": "2026-12-24",
+    "nat": "check",
+    "amount": "材料費 NT$2 萬"
   },
   {
     "id": "phodar-biennial",
@@ -8216,7 +8930,8 @@ self.OPPORTUNITIES = [
     "prestige": 1,
     "added": "2026-12-24",
     "checked": "2026-12-24",
-    "url": "https://phodar.net/en/regulations"
+    "url": "https://phodar.net/en/regulations",
+    "amount": "大獎 €2,000"
   },
   {
     "id": "hk-photobook-market",
@@ -8326,7 +9041,9 @@ self.OPPORTUNITIES = [
     "prestige": 2,
     "added": "2026-12-24",
     "checked": "2026-12-24",
-    "url": "https://next-art.tainan.gov.tw/index.php?inter=about&id=3"
+    "url": "https://next-art.tainan.gov.tw/index.php?inter=about&id=3",
+    "nat": "tw-res",
+    "amount": "NT$7 萬"
   },
   {
     "id": "li-chun-shan-award",
@@ -8364,7 +9081,10 @@ self.OPPORTUNITIES = [
     "prestige": 2,
     "added": "2026-12-24",
     "checked": "2026-12-24",
-    "url": "https://artcenter.ncku.edu.tw/p/405-1005-286107,c21390.php?Lang=zh-tw"
+    "url": "https://artcenter.ncku.edu.tw/p/405-1005-286107,c21390.php?Lang=zh-tw",
+    "nat": "some",
+    "natNote": "限海內外華人",
+    "amount": "獎金 NT$30 萬"
   },
   {
     "id": "artbank-acquisition",
@@ -8400,7 +9120,8 @@ self.OPPORTUNITIES = [
     "prestige": 2,
     "added": "2026-12-24",
     "checked": "2026-12-24",
-    "url": "https://artbank.tfaf.org.tw/acquisition"
+    "url": "https://artbank.tfaf.org.tw/acquisition",
+    "nat": "tw"
   },
   {
     "id": "maja-arte-residency",
@@ -8444,7 +9165,8 @@ self.OPPORTUNITIES = [
     "durationDays": [
       31,
       31
-    ]
+    ],
+    "amount": "補貼 €1,000"
   },
   {
     "status": "open",
@@ -8530,6 +9252,256 @@ self.OPPORTUNITIES = [
     ],
     "facilities": [
       "影像實驗室"
-    ]
+    ],
+    "amount": "€4,000 加製作費"
+  },
+  {
+    "id": "clab-fvl",
+    "title": "C-LAB 未來視覺實驗室 2027 穹頂影像徵件",
+    "org": "臺灣當代文化實驗場 C-LAB",
+    "type": "opencall",
+    "for": [
+      "photo"
+    ],
+    "region": "tw",
+    "country": "TW",
+    "place": "台北 C-LAB 穹頂劇場",
+    "deadline": "2027-01-04",
+    "dueTime": "17:00",
+    "tz": "Asia/Taipei",
+    "status": "open",
+    "fee": "unknown",
+    "feeNote": "簡章沒提到",
+    "gives": [
+      "money",
+      "show"
+    ],
+    "amount": "新作 NT$9 萬",
+    "offers": "每件新製作品 NT$90,000、既有作品 NT$40,000（含稅，不另給其他費用；非居住者與外國法人扣 20% 稅），2027 年 9–10 月在穹頂劇場放映",
+    "eligibility": "不限年齡與國籍，個人（可聯名）或立案團體、工作室、公司；穹頂格式影片 10 分鐘以上，不含現場演出；每人最多投兩件，新作或既有作品擇一；不收政府、政黨、學校主辦的計畫",
+    "twEligible": "yes",
+    "nat": "any",
+    "requirements": [
+      "基本資料、簡歷、團隊名單，過去作品至少 3 件（沉浸式作品優先）",
+      "作品概要：片名、類型、語言、字幕、片長、概念與呈現計畫",
+      "3 到 5 分鐘示範影片與模擬圖",
+      "技術與設備需求"
+    ],
+    "prestige": 2,
+    "results": "2027-01-25",
+    "periodFrom": "2027-09",
+    "periodTo": "2027-10",
+    "anyMedium": true,
+    "url": "https://open-call.clab.org.tw/brd/fvl-2027/",
+    "briefUrl": "https://open-call.clab.org.tw/template/fvl-2027/assets/docs/guideline-zh.pdf",
+    "added": "2026-12-27",
+    "checked": "2026-12-27"
+  },
+  {
+    "id": "cini-dair",
+    "title": "Fondazione Giorgio Cini 數位藝術家駐村 D.A.I.R. 2027",
+    "org": "Fondazione Giorgio Cini",
+    "type": "residency",
+    "for": [
+      "photo"
+    ],
+    "region": "eu",
+    "country": "IT",
+    "place": "威尼斯 聖喬治馬焦雷島",
+    "deadline": "2027-01-10",
+    "deadlineNote": "官網頁首寫 2026，內文寫 2027；沒寫幾點",
+    "status": "open",
+    "fee": "unknown",
+    "feeNote": "官網沒提到申請費",
+    "gives": [
+      "stay"
+    ],
+    "offers": "兩個名額，2027/2/15 到 12/10 之間住一個月，負擔島上住宿；官網沒提到津貼與旅費",
+    "eligibility": "有經驗的數位藝術家與創作者，不限藝術語言、媒材、年齡與國籍",
+    "twEligible": "yes",
+    "requirements": [],
+    "reqNote": "應繳資料見官網的徵件 PDF",
+    "prestige": 2,
+    "periodFrom": "2027-02-15",
+    "periodTo": "2027-12-10",
+    "periodNote": "其中一個月",
+    "flexible": true,
+    "durationDays": [
+      30,
+      30
+    ],
+    "anyMedium": true,
+    "url": "https://www.cini.it/en/cini_news/call-for-scholarships-d-a-i-r-digital-artist-in-residence/",
+    "added": "2026-12-27",
+    "checked": "2026-12-27"
+  },
+  {
+    "id": "dunree",
+    "title": "Artlink Fort Dunree 國際駐村 2027",
+    "org": "Artlink",
+    "type": "residency",
+    "for": [
+      "photo"
+    ],
+    "region": "eu",
+    "country": "IE",
+    "place": "多尼戈爾 Fort Dunree",
+    "deadline": "2027-01-12",
+    "deadlineNote": "官網寫 1 月 12 日午夜 12 點，建議提早一天送",
+    "status": "open",
+    "fee": "unknown",
+    "feeNote": "官網沒提到申請費",
+    "gives": [
+      "money"
+    ],
+    "amount": "€7,500",
+    "offers": "全球名額，總額 €7,500，含藝術家費、機票、交通、住宿、生活與材料，住宿和旅行自己安排；2027 年 5–9 月之間駐村四週",
+    "eligibility": "住在世界任何地方的專業視覺藝術家，攝影可以；每週在現場工作至少 20 小時、開放工作室一天，並辦講座或工作坊等公眾活動",
+    "twEligible": "yes",
+    "requirements": [],
+    "reqNote": "申請表與說明在官網的 PDF",
+    "prestige": 2,
+    "results": "2027-02",
+    "periodFrom": "2027-05",
+    "periodTo": "2027-09",
+    "periodNote": "其中四週",
+    "flexible": true,
+    "durationDays": [
+      28,
+      28
+    ],
+    "anyMedium": true,
+    "url": "https://www.artlink.ie/opportunities/",
+    "added": "2026-12-27",
+    "checked": "2026-12-27"
+  },
+  {
+    "id": "mecila",
+    "title": "Mecila 藝術家駐村 2027（社會共處與不平等）",
+    "org": "Mecila 研究中心",
+    "type": "residency",
+    "for": [
+      "photo"
+    ],
+    "region": "global",
+    "country": "BR",
+    "place": "聖保羅",
+    "deadline": "2027-01-15",
+    "deadlineNote": "官網沒寫幾點",
+    "status": "open",
+    "fee": "unknown",
+    "feeNote": "簡章沒提到申請費",
+    "gives": [
+      "money",
+      "travel"
+    ],
+    "offers": "2027 年 4–8 月之間在聖保羅四週，提供生活津貼與製作預算（實報實銷，簡章沒列金額），住在外地的負擔往返交通；9 月初年會辦一場公開活動",
+    "eligibility": "不限國籍與居住地，不需學位；團體可申請但共用一份津貼；工作語言英文、葡萄牙文或西班牙文",
+    "twEligible": "yes",
+    "requirements": [
+      "一份 PDF（10 MB 以內）email 到 mecila@cebrap.org.br",
+      "動機信 500 字以內",
+      "計畫大綱 1,500 字以內、摘要 150 字以內、關鍵字最多 5 個",
+      "工作計畫（合作者與預算）",
+      "簡歷",
+      "作品集最多 20 頁，至少 2 件作品"
+    ],
+    "prestige": 2,
+    "results": "2027-03",
+    "periodFrom": "2027-04",
+    "periodTo": "2027-08",
+    "periodNote": "其中四週",
+    "flexible": true,
+    "durationDays": [
+      28,
+      28
+    ],
+    "anyMedium": true,
+    "url": "https://mecila.net/wp-content/uploads/2026/12/CfA-Artists-Residency-2027.pdf",
+    "added": "2026-12-27",
+    "checked": "2026-12-27"
+  },
+  {
+    "id": "amsterdam-doc",
+    "title": "阿姆斯特丹市檔案館 紀實攝影委託 2027",
+    "org": "Stadsarchief Amsterdam",
+    "type": "opencall",
+    "for": [
+      "photo"
+    ],
+    "region": "eu",
+    "country": "NL",
+    "place": "阿姆斯特丹",
+    "deadline": "2027-01-31",
+    "dueTime": "09:00",
+    "tz": "Europe/Amsterdam",
+    "status": "open",
+    "fee": "unknown",
+    "feeNote": "官網沒提到報名費",
+    "gives": [
+      "money"
+    ],
+    "amount": "€10,000",
+    "offers": "選 3 位攝影師，每位 €10,000（酬勞加製作材料費）；交 20 張實體作品給館方典藏，並放上線上影像庫。委託不含展覽",
+    "eligibility": "住在荷蘭而且和阿姆斯特丹有深厚連結；3 位中至少 1 位是近五年攝影科系畢業，或自學執業 5 到 10 年；不收已開始或完成的計畫",
+    "twEligible": "nl",
+    "twNote": "台灣籍可以，但要住在荷蘭並和阿姆斯特丹有連結",
+    "requirements": [
+      "一份 PDF email 到 verwerving.saa@amsterdam.nl，主旨 Documentaire foto-opdracht 2027",
+      "提案最多 2 頁，開頭附 150 字以內摘要（荷文或英文）",
+      "近期作品集最多 20 頁",
+      "簡歷最多 2 頁"
+    ],
+    "prestige": 2,
+    "results": "2027-03",
+    "periodFrom": "2027-03",
+    "periodTo": "2027-11",
+    "url": "https://www.amsterdam.nl/stadsarchief/open-call-documentaire-foto-opdracht-2027",
+    "added": "2026-12-27",
+    "checked": "2026-12-27"
+  },
+  {
+    "id": "l-air-himeji",
+    "title": "L-AIR 姬路 皮革駐村 2027 第 3 季",
+    "org": "L-AIR",
+    "type": "residency",
+    "for": [
+      "photo"
+    ],
+    "region": "ea",
+    "country": "JP",
+    "place": "兵庫縣 姬路市",
+    "deadline": "2027-03-01",
+    "dueTime": "23:59",
+    "tz": "Asia/Tokyo",
+    "deadlineNote": "第 4 季（10/1–12/19）收到 5/31",
+    "status": "open",
+    "fee": "unknown",
+    "feeNote": "官網沒提到申請費",
+    "gives": [
+      "stay",
+      "studio",
+      "travel"
+    ],
+    "offers": "每季最多 2 位，駐村 2 到 3 個月；提供單人房、開放式工作室與皮革材料，生活費與保險自理。海外藝術家的補助官網前後不一致：一處寫每月上限 ¥15 萬，另一處寫第 3、4 季改為交通費上限 ¥5 萬，投件前先問主辦",
+    "eligibility": "個人或二人組的現職藝術家、設計師，不限年齡國籍，不需皮革經驗；要用皮革創作，能用日文或英文溝通；不能攜伴；用提供的皮革完成的作品要捐給 L-AIR",
+    "twEligible": "yes",
+    "requirements": [
+      "計畫名稱、概要與主題、希望的季別",
+      "簡歷（含國籍或居住地）",
+      "官網的計畫表",
+      "作品集"
+    ],
+    "prestige": 1,
+    "periodFrom": "2027-07-01",
+    "periodTo": "2027-09-26",
+    "durationDays": [
+      60,
+      88
+    ],
+    "anyMedium": true,
+    "url": "https://l-air.or.jp/journal/2026/08/914/",
+    "added": "2026-12-27",
+    "checked": "2026-12-27"
   }
 ];

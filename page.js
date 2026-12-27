@@ -12,7 +12,7 @@ const COUNTRY = {
   KH: ["🇰🇭", "柬埔寨"], TH: ["🇹🇭", "泰國"], ID: ["🇮🇩", "印尼"], PH: ["🇵🇭", "菲律賓"],
   VN: ["🇻🇳", "越南"], IN: ["🇮🇳", "印度"], NP: ["🇳🇵", "尼泊爾"], BD: ["🇧🇩", "孟加拉"], LK: ["🇱🇰", "斯里蘭卡"],
   FR: ["🇫🇷", "法國"], DE: ["🇩🇪", "德國"], NL: ["🇳🇱", "荷蘭"], PL: ["🇵🇱", "波蘭"],
-  GB: ["🇬🇧", "英國"], IT: ["🇮🇹", "義大利"], ES: ["🇪🇸", "西班牙"], BE: ["🇧🇪", "比利時"],
+  BR: ["🇧🇷", "巴西"], GB: ["🇬🇧", "英國"], IT: ["🇮🇹", "義大利"], ES: ["🇪🇸", "西班牙"], BE: ["🇧🇪", "比利時"],
   PT: ["🇵🇹", "葡萄牙"], AT: ["🇦🇹", "奧地利"], CH: ["🇨🇭", "瑞士"], SI: ["🇸🇮", "斯洛維尼亞"],
   GR: ["🇬🇷", "希臘"], CY: ["🇨🇾", "賽普勒斯"], CZ: ["🇨🇿", "捷克"], DK: ["🇩🇰", "丹麥"], SE: ["🇸🇪", "瑞典"],
   NO: ["🇳🇴", "挪威"], FI: ["🇫🇮", "芬蘭"], IE: ["🇮🇪", "愛爾蘭"], BG: ["🇧🇬", "保加利亞"],
@@ -65,11 +65,13 @@ const state = {
   shareSel: new Set(),
   inbox: [],
   sourceStats: {},
+  cadence: {},
   autoScanEnabled: false,
   scanning: false,
   feeds: [],
   notify: true,
   notifyNew: true,
+  showTw: true,
   fundF: { src: "all", use: "all", mine: false },
   pic: { live: null, at: null, err: null, loading: false },
   me: { tracked: {}, hidden: [] }
@@ -91,7 +93,7 @@ const store = {
 let saveTimer;
 const saveNow = () => store.set("radar", {
   v: 3, ui: 2, view: state.view, phase: state.phase, filters: state.filters, sort: state.sort, density: state.density,
-  notify: state.notify, notifyNew: state.notifyNew, fundF: state.fundF, me: state.me
+  notify: state.notify, notifyNew: state.notifyNew, showTw: state.showTw, fundF: state.fundF, me: state.me
 });
 function persist() {
   clearTimeout(saveTimer);
@@ -115,7 +117,10 @@ const sessionNew = new Set();
 const isUnseen = o => !!o.added && within(o.added, 60) && !(P().seen || []).includes(o.id);
 const isNew = o => isUnseen(o) || sessionNew.has(o.id);
 const isChanged = o => within(o.changed, 7);
-const isHidden = o => P().hidden.includes(o.id);
+const userHidden = o => P().hidden.includes(o.id);
+// 追蹤中的一律留著
+const natHidden = o => !state.showTw && o.nat === "tw" && !P().tracked[o.id];
+const isHidden = o => userHidden(o) || natHidden(o);
 const fmtShort = s => { const d = parseDate(s); return `${d.getFullYear() !== startOfToday().getFullYear() ? d.getFullYear() + "/" : ""}${d.getMonth() + 1}/${d.getDate()}`; };
 const fmtMD = s => { const d = parseDate(s); return `${d.getMonth() + 1}/${d.getDate()}`; };
 
@@ -236,6 +241,7 @@ function mustKnow(o) {
   const out = [];
   const e = o.isFund ? null : elig(o);
   if (e) out.push(["warn", e[1]]);
+  const nt = state.showTw ? null : natTag(o); if (nt) out.push(nt);
   if (o.delivery === "arrival") out.push(["warn", "截止日前要寄到，郵戳不算"]);
   const student = studentCheck(o); if (student) out.push(student);
   const ag = ageRule(o);
@@ -271,12 +277,12 @@ function prepTag(o) {
 }
 
 // 適合度：共用 fit.js
-const fit = o => fitScore(o, state.filters.for);
+const fit = o => fitScore(o, state.filters.for, !state.showTw);
 const primary = o => ASIA.includes(o.region);
 const isTop = o => !o.isFund && fit(o).level[0] === "hi" && !mustKnow(o).some(m => m[0] === "bad");
 const topTag = o => isTop(o) ? `<span class="top-tag" title="${esc(fit(o).why.join("、"))}">優先</span>` : "";
 const givesHtml = o => (o.gives || []).length
-  ? GIVES.filter(([k]) => o.gives.includes(k)).map(([k, l]) => `<span class="gv gv-${k}">${l}</span>`).join("")
+  ? GIVES.filter(([k]) => o.gives.includes(k)).map(([k, l]) => `<span class="gv gv-${k}">${k === "money" && o.amount && !o.isFund ? esc(o.amount) : l}</span>`).join("")
   : `<span class="gv none">${o.selfFunded ? "自費" : ""}</span>`;
 
 function matches(o, { ignoreHidden = false, f = state.filters } = {}) {
@@ -287,7 +293,7 @@ function matches(o, { ignoreHidden = false, f = state.filters } = {}) {
   if (!["all", "asia"].includes(f.region) && o.region !== f.region) return false;
   if (f.onlyStar && o.prestige < 3) return false;
   if (f.onlyFree && o.fee !== "free") return false;
-  if (f.onlyDirect && (o.twEligible || "yes") !== "yes") return false;
+  if (f.onlyDirect && state.showTw && (o.twEligible || "yes") !== "yes") return false;
   if (f.hideSelf && o.selfFunded) return false;
   if (f.onlyPicter && o.source !== "picter") return false;
   if (f.hideAny && o.anyMedium) return false;
@@ -450,7 +456,7 @@ function pane(o) {
           <button class="link" data-copyone="${o.id}">複製給別人</button>
           ${safeHttpUrl(o.briefUrl)?`<a class="link" href="${esc(o.briefUrl)}" target="_blank" rel="noopener">簡章</a>`:""}
           ${isLive(o) ? `<a class="link" href="${calLink(o)}" target="_blank" rel="noopener">加到 Google 日曆</a>` : ""}
-          <button class="link" data-hide="${o.id}">${isHidden(o) ? "取消隱藏" : "不感興趣，隱藏"}</button>
+          <button class="link" data-hide="${o.id}">${userHidden(o) ? "取消隱藏" : "不感興趣，隱藏"}</button>
         </div></details>
       </div>
       ${o.estNote ? `<p class="pn-est">${isLapsed(o) ? "推估的日期過了，還沒看到公告，可能延後或停辦，先看官網。" : "還沒公告。"}${esc(o.estNote)}</p>` : ""}
@@ -526,7 +532,7 @@ function card(o, opts = {}) {
           <button class="link" data-copyone="${o.id}">複製給別人</button>
           ${safeHttpUrl(o.briefUrl)?`<a class="link" href="${esc(o.briefUrl)}" target="_blank" rel="noopener">簡章</a>`:""}
           ${isLive(o) ? `<a class="link" href="${calLink(o)}" target="_blank" rel="noopener">加到 Google 日曆</a>` : ""}
-          <button class="link" data-hide="${o.id}">${isHidden(o) ? "取消隱藏" : "不感興趣，隱藏"}</button>
+          <button class="link" data-hide="${o.id}">${userHidden(o) ? "取消隱藏" : "不感興趣，隱藏"}</button>
         </div></details>
         ${o.source === "picter" ? `<a class="link pic" href="${picterOf[o.id] ? picterUrl(picterOf[o.id].id) : "https://submit.picter.com/"}" target="_blank" rel="noopener">在 Picter 投件</a>` : ""}
         <a class="link go" href="${esc(o.url)}" target="_blank" rel="noopener">官方頁面</a>
@@ -546,7 +552,7 @@ function amountTWD(f) {
 }
 function fundEligTags(f) {
   const tags = fundElig(f).map(([c, l]) => `<span class="elig-tag e-${c}" title="${esc(f.twNote || "")}">${l}</span>`);
-  if ((f.twEligible || "yes") === "yes") tags.unshift(`<span class="elig-tag e-ok">🇹🇼 台灣籍可申請</span>`);
+  if (state.showTw && (f.twEligible || "yes") === "yes") tags.unshift(`<span class="elig-tag e-ok">🇹🇼 台灣籍可申請</span>`);
   return tags.join("");
 }
 function fundWindow(f) {
@@ -593,7 +599,7 @@ function fundPane(f) {
         <details class="lmore"><summary aria-label="更多動作">更多</summary><div class="lpop">
           <button class="link" data-copyone="${f.id}">複製給別人</button>
           ${isLive(f) ? `<a class="link" href="${calLink(f)}" target="_blank" rel="noopener">加到 Google 日曆</a>` : ""}
-          <button class="link" data-hide="${f.id}">${isHidden(f) ? "取消隱藏" : "不感興趣，隱藏"}</button>
+          <button class="link" data-hide="${f.id}">${userHidden(f) ? "取消隱藏" : "不感興趣，隱藏"}</button>
         </div></details>
       </div>
       ${f.estNote && f.status === "estimated" ? `<p class="pn-est">還沒公告。${esc(f.estNote)}</p>` : ""}
@@ -610,7 +616,7 @@ function fundPane(f) {
 function fundRow(f) {
   const di = fundWhen(f);
   const [flag, cname] = countryOf(f);
-  const el = fundElig(f).map(e => e[1]);
+  const el = [...fundElig(f), ...(!state.showTw && natTag(f) ? [natTag(f)] : [])].map(e => e[1]);
   return `
   <div class="ri fundrow${f.status === "estimated" ? " est" : ""}${state.view === "fund" && state.selBy.fund === f.id ? " sel" : ""}" data-sel="${f.id}" tabindex="0">
     <span class="r-when ${di.cls}"><b>${di.num}<i>${di.unit}</i></b><small>${di.date}</small></span>
@@ -627,7 +633,7 @@ function fundList() {
   return funds.filter(f => !isHidden(f) && modeOk(f))
     .filter(f => ff.src === "all" || f.country === ff.src)
     .filter(f => ff.use === "all" || f.uses.includes(ff.use))
-    .filter(f => !ff.mine || canNow(f));
+    .filter(f => !ff.mine || !state.showTw || canNow(f));
 }
 function renderFund() {
   const ff = state.fundF;
@@ -646,7 +652,7 @@ function renderFund() {
     <div class="fundbar">
       <div class="seg" role="group" aria-label="出資來源">${SRC.map(([v, l]) => `<button data-fsrc="${v}" class="${ff.src === v ? "on" : ""}">${l}</button>`).join("")}</div>
       <select id="fundUse" aria-label="用途"><option value="all">全部用途</option>${Object.entries(USES).map(([v, l]) => `<option value="${v}"${ff.use === v ? " selected" : ""}>${l}</option>`).join("")}</select>
-      <label class="toggle"><input type="checkbox" id="fundMine"${ff.mine ? " checked" : ""}> 只看台灣籍可直接申請</label>
+      ${state.showTw ? `<label class="toggle"><input type="checkbox" id="fundMine"${ff.mine ? " checked" : ""}> 只看台灣籍可直接申請</label>` : ""}
     </div>
     ${body ? `<div class="split"><div class="lcol">${body}</div><aside class="rcol">${fundPane(byId[state.selBy.fund])}</aside></div>` : `<div class="empty"><p>沒有符合條件的補助。</p><button class="btn ghost" type="button" data-clear="fund">清除補助篩選</button></div>`}`;
 }
@@ -1027,7 +1033,7 @@ async function importFullBackup(file) {
 const FEED_RE = /^https:\/\/www\.google\.(?:com|com\.tw|co\.jp|nl|com\.hk|co\.uk|fr|de)\/alerts\/feeds\//;
 const alertURL=url=>url.replace(/^https:\/\/www\.google\.[a-z.]+\//,"https://www.google.com/");
 const feedSources = () => state.feeds.map(f => ({ id: f.id, name: f.name, url: alertURL(f.url), region: "global", kind: "hub", scanMethod: "rss", tags: ["photo", "curator", "photobook", "residency"], custom: true }));
-const allSources = () => [...SOURCES, ...feedSources()];
+const allSources = () => [...SOURCES, ...feedSources(), ...Orgs.sources()];
 const sourceName = id => allSources().find(x => x.id === id)?.name || "手動新增";
 const scanBad = id => ["blocked", "error", "partial"].includes(state.sourceStats[id]?.status);
 async function startSourceScan(scope = "all") {
@@ -1039,38 +1045,42 @@ async function startSourceScan(scope = "all") {
   let granted = false;
   try { granted = await chrome.permissions.request({ origins }); } catch (error) { toast(`無法取得網站讀取權限：${error.message || error}`); return; }
   if (!granted) { toast("未取得來源網站權限，沒有執行掃描"); return; }
-  state.scanning = true;
+  state.scanning = true; state.scanStop = false;
   if (state.view === "review") renderReview();else toast("開始掃描，結果會放到「線索與來源」");
+  let newCount = 0, ok = 0, done = 0;
   try {
-    const result = await OpenCallScanner.scanSources(selected, {
-      concurrency: 6, timeoutMs: 5000, childLimit: 1, sitemapPageLimit: 1,
-      onProgress: ({ completed, total, source, result: r }) => {
-        const el = document.getElementById("scanProgress");
-        if (el) el.textContent = `已掃描 ${completed}/${total}：${source.name} · ${r.found} 筆可能線索`;
-      }
-    });
-    const batch=OpenCallScanner.mergeLeads(result,selected,[...data,...funds,...PICTER],state.inbox,"manual-scan",state.sourceStats);
-    const newCount=batch.length;
-    state.inbox = [...batch, ...state.inbox].slice(0, 2000);
-    const nextStats={...state.sourceStats};
-    for(const r of result.results)nextStats[r.sourceId]=OpenCallScanner.statsFor(r,batch,nextStats[r.sourceId]);
-    state.sourceStats = nextStats;
-    state.scanning = false;
-    await chrome.storage.local.set({radarInbox:state.inbox,radarSourceScanStats:state.sourceStats});
-    await store.set("radarSourceAutoScan", true);
-    state.autoScanEnabled = true;
-    try { chrome.alarms.create("sourceScan", { periodInMinutes: 60 }); } catch (_) {}
-    if (state.view === "review") renderReview();else if (state.view === "org") Orgs.draw();
-    document.getElementById("reviewCount").textContent = state.inbox.filter(x => x.status === "pending").length || "";
-    const ok = result.results.filter(x => x.status === "ok"&&!x.error).length;
-    const blocked = result.results.length-ok;
-    toast(`掃描完成：${ok} 個來源成功、${blocked} 個來源未完整讀取，新增 ${newCount} 筆線索`);
+    // 每 12 個來源存一次，中途停止或關掉頁面，掃過的都留著
+    for (let at = 0; at < selected.length && !state.scanStop; at += 12) {
+      const group = selected.slice(at, at + 12);
+      const result = await OpenCallScanner.scanSources(group, {
+        concurrency: 6, timeoutMs: 5000, childLimit: 1, sitemapPageLimit: 1, stats: state.sourceStats,
+        onProgress: ({ completed, source, result: r }) => {
+          const el = document.getElementById("scanText");
+          if (el) el.textContent = `已掃描 ${at + completed}/${selected.length}：${source.name}，${r.found} 筆可能線索`;
+        }
+      });
+      await RadarIntel.lock(async () => {
+        const now = await chrome.storage.local.get(["radarInbox", "radarSourceScanStats"]);
+        const inbox = Array.isArray(now.radarInbox) ? now.radarInbox : state.inbox, stats = { ...(now.radarSourceScanStats || state.sourceStats) };
+        const batch = OpenCallScanner.mergeLeads(result, group, [...data, ...funds, ...PICTER], inbox, "manual-scan", stats);
+        for (const r of result.results) stats[r.sourceId] = OpenCallScanner.statsFor(r, batch, stats[r.sourceId]);
+        state.inbox = [...batch, ...inbox].slice(0, 2000); state.sourceStats = stats; newCount += batch.length;
+        await chrome.storage.local.set({ radarInbox: state.inbox, radarSourceScanStats: stats });
+      });
+      done += group.length; ok += result.results.filter(x => x.status === "ok" && !x.error).length;
+    }
+    if (!state.scanStop && (await store.get("radarSourceAutoScan")) !== false) {
+      await store.set("radarSourceAutoScan", true); state.autoScanEnabled = true;
+      try { chrome.alarms.create("sourceScan", { periodInMinutes: 60 }); } catch (_) {}
+    }
+    toast(state.scanStop ? `已停止，掃過的 ${done} 個來源都存好了，新增 ${newCount} 筆線索` : `掃描完成：${ok} 個來源成功、${done - ok} 個來源未完整讀取，新增 ${newCount} 筆線索`);
   } catch (error) {
-    state.scanning = false;
-    state.inbox=await store.get("radarInbox")||[];
-    if (state.view === "review") renderReview();
-    toast(`掃描中斷：${error.message || error}`);
+    state.inbox = await store.get("radarInbox") || [];
+    toast(`掃描中斷，之前掃過的都存好了：${error.message || error}`);
   }
+  state.scanning = false;
+  if (state.view === "review") renderReview();else if (state.view === "org") Orgs.draw();
+  document.getElementById("reviewCount").textContent = state.inbox.filter(x => x.status === "pending").length || "";
 }
 
 // ───── 待查核收件匣：先存線索，經官方查證後才手動入正式資料庫 ─────
@@ -1097,7 +1107,7 @@ function renderReview() {
       <span class="ld-cat">${esc(catLabel[z.category] || "未分類")}</span>
       <span class="ld-main">
         ${safeHttpUrl(z.url)?`<a class="ld-title" href="${esc(z.url)}" target="_blank" rel="noopener">${esc(z.title)}</a>`:`<b class="ld-title">${esc(z.title)} </b><span class="tag upd">還沒有網址</span>`}
-        ${z.revised && !(z.updateOf && byId[z.updateOf]) ? '<b class="tag upd">跟之前的線索日期或屆別不同</b>' : ""}
+        ${z.signal ? '<b class="tag upd">官網有更新</b>' : ""}${z.revised && !(z.updateOf && byId[z.updateOf]) ? '<b class="tag upd">跟之前的線索日期或屆別不同</b>' : ""}
         ${z.updateOf && byId[z.updateOf] ? `<button class="tag upd" type="button" data-open="${esc(z.updateOf)}">可能是「${esc(byId[z.updateOf].title)}」${z.deadline && byId[z.updateOf].status === "open" ? "，日期可能改了" : "的新一屆"}</button>` : ""}
         ${z.rounds?.length?`<details class="round-evidence"><summary>看日期的原文</summary>${z.rounds.map(r=>`<div>${esc(r.date)} · ${r.kind==="arrival"?"送達":r.kind==="postmark"?"郵戳":"截止"} ${esc(r.zone||"")}　${esc(r.context || "回原頁看")}</div>`).join("")}</details>`:""}
         <span class="ld-sub"><span>${esc(z.channel || (z.sourceIds?.length?z.sourceIds.map(sourceName).join("、"):sourceName(z.sourceId)))}</span>${z.deadline ? `<span class="ld-due">頁面寫 ${esc((z.deadlines?.length ? z.deadlines : [z.deadline]).map(fmtFull).join("、"))} 截止</span>` : ""}${z.sentAt ? `<span>已複製給 Claude</span>` : ""}${["clip", "import"].includes(z.discoveredBy) && z.note ? `<span class="ld-note" title="${esc(z.note)}">${esc(z.note)}</span>` : ""}</span>
@@ -1138,6 +1148,11 @@ function renderMe() {
   document.getElementById("viewMe").innerHTML = `
     <h2>更新</h2>
     <div id="updates"></div>
+    <h2>顯示</h2>
+    <div class="prof">
+      <label class="toggle"><input type="checkbox" id="showTwToggle"${state.showTw ? " checked" : ""}> 顯示限台灣籍的項目</label>
+      <span class="hint">不是台灣籍的話可以關掉，會少 ${[...data, ...funds].filter(o => o.nat === "tw" && !isPast(o)).length} 筆徵件和補助；不限國籍的台灣駐村和展覽會留著，要有居留證的會標出來。</span>
+    </div>
     <h2>通知</h2>
     <div class="prof">
       <label class="toggle"><input type="checkbox" id="notifyToggle"${state.notify ? " checked" : ""}> 追蹤中的項目在「該開始準備」與截止前 3 天跳出桌面通知</label>
@@ -1176,6 +1191,7 @@ function sourcesHtml() {
   const scanText = x => {
     const st = state.sourceStats[x.id];
     if (x.readable === false || x.scanMethod === "manual") return ["off", "不能掃描"];
+    if (state.cadence[x.id] === -1) return ["none", "自動掃描已暫停"];
     if (!st?.checkedAt) return ["none", "還沒掃過"];
     if(st.status==="no-results"&&st.history?.length>=3&&st.history.slice(-3).every(h=>h.status==="ok"&&!h.found))return ["none", `${ago(st.checkedAt)}，連續 3 次沒線索`];
     if(st.status==="partial")return ["bad", "只讀到一部分"];
@@ -1192,7 +1208,7 @@ function sourcesHtml() {
         <span class="src-y">${y.length ? `<b>${y.length}</b>${live ? `<small>收件中 ${live}</small>` : ""}` : `<i>0</i>`}</span>
         <span class="src-last">${last ? fmtMD(last) : ""}</span>
         <span class="src-chk">${x.checked ? ago(x.checked) : x.readable === false ? "讀不到" : "還沒查"}</span>
-        <span class="src-scan s-${cls}" title="${esc(state.sourceStats[x.id]?.error||"")}">${txt}${cls !== "off" ? ` <button class="link" type="button" data-source-scan="${esc(x.id)}" ${state.scanning ? "disabled" : ""}>掃這個</button>` : ""}</span>
+        <span class="src-scan s-${cls}" title="${esc(state.sourceStats[x.id]?.error||"")}">${txt}${cls !== "off" ? ` <button class="link" type="button" data-source-scan="${esc(x.id)}" ${state.scanning ? "disabled" : ""}>掃這個</button> <button class="link" type="button" data-source-pause="${esc(x.id)}">${state.cadence[x.id] === -1 ? "恢復" : "暫停"}</button>` : ""}</span>
       </div>`;
   };
   const head = `<div class="src src-head"><span>來源</span><span>地區</span><span>帶來幾筆</span><span>最近一筆</span><span>Claude 查過</span><span>插件掃描</span></div>`;
@@ -1216,7 +1232,7 @@ function sourcesHtml() {
         ${badN ? `<button class="btn ghost" type="button" data-source-scan="retry" ${state.scanning ? "disabled" : ""}>重掃失敗的（${badN}）</button>` : ""}
       </div>
     </div>
-    <p class="scan-progress" id="scanProgress">${state.scanning ? "正在讀取來源…" : state.autoScanEnabled ? `自動掃描已開啟，依來源每 6 到 72 小時讀一次 <button class="link" type="button" data-source-auto="off">關閉</button>` : "第一次掃描會請你授權讀取這些網站，之後依來源每 6 到 72 小時自動讀一次，只在 Chrome 開著時執行。"}</p>
+    <p class="scan-progress" id="scanProgress">${state.scanning ? `<span id="scanText">正在讀取來源…</span> <button class="link" type="button" data-scan-stop>停止</button>` : state.autoScanEnabled ? `自動掃描已開啟，依來源每 6 到 72 小時讀一次 <button class="link" type="button" data-source-auto="off">關閉</button>` : "第一次掃描會請你授權讀取這些網站，之後依來源每 6 到 72 小時自動讀一次，只在 Chrome 開著時執行。"}</p>
     ${tiers}
     <details class="how feeds"${state.feeds.length ? " open" : ""}><summary>Google 快訊（${state.feeds.length}）</summary>
       <p class="hint">用來找清單以外的網站。到 <a href="https://www.google.com/alerts" target="_blank" rel="noopener">google.com/alerts</a> 建立快訊，在「顯示選項」把「傳送至」改成「RSS 動態消息」，建立後對 RSS 圖示按右鍵複製連結，貼到這裡。建議的關鍵字：攝影 徵件、策展 徵選、藝術家 駐村 徵件、photography open call Asia。</p>
@@ -1499,13 +1515,14 @@ function render() {
   document.getElementById("fRegion").value = f.region;
   document.getElementById("sort").value = state.sort;
   for (const k of ["onlyStar", "onlyFree", "onlyDirect", "hideSelf", "onlyPicter", "hideAny"]) document.getElementById(k).checked = f[k];
-  document.getElementById("moreDot").textContent = ["onlyStar", "onlyFree", "onlyDirect", "hideSelf", "onlyPicter", "hideAny"].filter(k => f[k]).length || "";
+  document.getElementById("onlyDirect").closest("label").hidden = !state.showTw;
+  document.getElementById("moreDot").textContent = ["onlyStar", "onlyFree", "onlyDirect", "hideSelf", "onlyPicter", "hideAny"].filter(k => f[k] && (k !== "onlyDirect" || state.showTw)).length || "";
   document.querySelectorAll("#density button").forEach(b => b.classList.toggle("on", b.dataset.d === state.density));
   updateShareBar();
 
   document.getElementById("foot").innerHTML =
     `資料更新到 ${self.DATA_UPDATED ? fmtFull(self.DATA_UPDATED) : "未知"}。剩餘天數依你電腦的日期算，截止時間換成你的時區（${esc(localTz)}）。台幣是約略換算。<br>` +
-    `資格、費用、金額與截止時間以主辦單位官網為準。版本 ${esc(version())}`;
+    `資格、費用、金額與截止時間以主辦單位官網為準。版本 ${esc(version())}，<a href="https://github.com/JOEMORI/opencall-radar/blob/main/CHANGELOG.md" target="_blank" rel="noopener">開發日誌</a>`;
 }
 
 function openDetail(id) {
@@ -1629,6 +1646,8 @@ document.addEventListener("click", e => {
   document.querySelectorAll(".more-f[open], .lmore[open]").forEach(d => { if (!d.contains(el)) d.open = false; });
   if (q("[data-backup-export]")) { exportFullBackup(); return; }
   if (q("[data-backup-import]")) { document.getElementById("backupFile")?.click(); return; }
+  if (q("[data-scan-stop]")) { state.scanStop = true; q("[data-scan-stop]").textContent = "這一批掃完就停"; return; }
+  if ((x = q("[data-source-pause]"))) { const id = x.dataset.sourcePause; state.cadence[id] === -1 ? delete state.cadence[id] : state.cadence[id] = -1; store.set("radarCadence", state.cadence); renderReview(); return; }
   if ((x = q("[data-source-scan]"))) { startSourceScan(x.dataset.sourceScan); return; }
   if ((x = q("[data-source-auto]"))) {
     if (x.dataset.sourceAuto === "off") {
@@ -1802,6 +1821,7 @@ document.addEventListener("change", e => {
   if (el.id === "sort") { state.sort = el.value; persist(); render(); return; }
   if (el.id === "notifyToggle") { state.notify = el.checked; persist(); return; }
   if (el.id === "notifyUpdateToggle") { upd.notify = el.checked; store.set("radarNotifyUpdate", el.checked); return; }
+  if (el.id === "showTwToggle") { state.showTw = el.checked; state.selected = null; persist(); render(); toast(el.checked ? "限台灣籍的項目會顯示" : "限台灣籍的項目已收起"); return; }
   if (el.id === "notifyNewToggle") { state.notifyNew = el.checked; persist(); return; }
   if (el.id === "fundUse") { state.fundF.use = el.value; persist(); render(); return; }
   if (el.id === "fundMine") { state.fundF.mine = el.checked; persist(); render(); return; }
@@ -1885,6 +1905,7 @@ function tidyState() {
     if (saved.v === 3 && saved.ui === 2 && saved.density) state.density = saved.density; // 1.3 起預設左右分欄
     if (saved.notify !== undefined) state.notify = saved.notify;
     if (saved.notifyNew !== undefined) state.notifyNew = saved.notifyNew;
+    if (saved.showTw === false) state.showTw = false;
     if (saved.fundF) Object.assign(state.fundF, saved.fundF);
     if (saved.v === 3 && saved.me) {
       Object.assign(state.me, saved.me);
@@ -1908,6 +1929,7 @@ function tidyState() {
   state.inbox = Array.isArray(inbox) ? inbox.filter(x => x && x.title && (safeHttpUrl(x.url)||(x.localOnly===true&&!x.url)) && INBOX_STATUS[x.status]) : [];
   const sourceStats = await store.get("radarSourceScanStats");
   state.sourceStats = sourceStats && typeof sourceStats === "object" ? sourceStats : {};
+  const cad = await store.get("radarCadence"); state.cadence = cad && typeof cad === "object" ? cad : {};
   state.autoScanEnabled = (await store.get("radarSourceAutoScan")) === true;
   const feeds = await store.get("radarCustomFeeds");
   state.feeds = Array.isArray(feeds) ? feeds.filter(f => f && f.id && f.name && FEED_RE.test(f.url || "")) : [];

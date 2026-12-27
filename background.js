@@ -67,11 +67,12 @@ async function checkNew(d, radar, quiet = false) {
   if(!Array.isArray(radarSeen)||fresh.length||!Object.keys(radarEditions).length)await chrome.storage.local.set({radarSeen:[...new Set([...seen,...items.map(o=>o.id)])],radarEditions:Object.fromEntries(items.map(o=>[o.id,sig(o)]))});
   if(!Array.isArray(radarSeen)||!fresh.length)return;
   const me = radar?.me || { hidden: [] };
-  const hidden = new Set(me.hidden || []);
+  const foreign = radar?.showTw === false;
+  const hidden = new Set([...(me.hidden || []), ...(foreign ? items.filter(o => o.nat === "tw" && !me.tracked?.[o.id]).map(o => o.id) : [])]);
   const mode = radar?.filters?.for || "all";
   const opps = d.opportunities.filter(o => fresh.includes(o) && !hidden.has(o.id) && o.status!=="estimated")
     .filter(o => o.status !== "open" || !isOver(o))
-    .filter(o => me.tracked?.[o.id] || fitScore(o, mode).level[0] === "hi");
+    .filter(o => me.tracked?.[o.id] || fitScore(o, mode, foreign).level[0] === "hi");
   const funds = d.funding.filter(f => fresh.includes(f) && !hidden.has(f.id) && f.status!=="estimated" && (!f.deadline||!isOver(f)))
     .filter(f => (f.twEligible || "yes") === "yes");
   const titles = [...opps, ...funds].map(o => o.title);
@@ -101,9 +102,9 @@ function runScheduledSourceScan(){
 }
 async function scanChunk() {
   const saved = await chrome.storage.local.get([
-    "radarSourceAutoScan", "radarSourceScanStats", "radarInbox", "radar", "radarSourceScanJob", "radarCustomFeeds","radarCadence"
+    "radarSourceAutoScan", "radarSourceScanStats", "radarInbox", "radar", "radarSourceScanJob", "radarCustomFeeds","radarCadence","radarOrgWatch"
   ]);
-  const everySource = [...(self.SOURCES || []), ...customFeedSources(saved.radarCustomFeeds)];
+  const everySource = [...(self.SOURCES || []), ...customFeedSources(saved.radarCustomFeeds), ...RadarIntel.watchSources(saved.radarOrgWatch)];
   if (saved.radarSourceAutoScan !== true || !self.OpenCallScanner) {
     await chrome.storage.local.remove("radarSourceScanJob");
     chrome.alarms.clear("sourceScanContinue");
@@ -129,11 +130,11 @@ async function scanChunk() {
   const chunkSize = 6; // Parallel source requests are bounded; each source has a short request timeout.
   const nextIds = job.sourceIds.slice(job.cursor, job.cursor + chunkSize);
   const currentAccess=new Set((await chrome.permissions.getAll()).origins||[]);
-  const selected = nextIds.map(id=>everySource.find(s=>s.id===id)).filter(s=>s&&RadarIntel.readable(s)&&(currentAccess.has(urlPatternForSource(s))||currentAccess.has("https://*/*")));
+  const selected = nextIds.map(id=>everySource.find(s=>s.id===id)).filter(s=>s&&RadarIntel.readable(s)&&saved.radarCadence?.[s.id]!==-1&&(currentAccess.has(urlPatternForSource(s))||currentAccess.has("https://*/*")));
   if (!selected.length && job.cursor + chunkSize < job.sourceIds.length) {
     // 這一批來源都被移除了，跳到下一批
     await chrome.storage.local.set({ radarSourceScanJob: { ...job, cursor: job.cursor + chunkSize } });
-    chrome.alarms.create("sourceScanContinue", { delayInMinutes: 1 });
+    chrome.alarms.create("sourceScanContinue", { delayInMinutes: 0.5 });
     return;
   }
   if (!selected.length) {
@@ -144,6 +145,7 @@ async function scanChunk() {
 
   const result = await self.OpenCallScanner.scanSources(selected, {scheduled:true,stats:saved.radarSourceScanStats||{}, concurrency: 4, timeoutMs: 4000, childLimit: 1, sitemapPageLimit: 1 });
   const db=await loadData();
+  return RadarIntel.lock(async () => {
   const latest = await chrome.storage.local.get(["radarSourceAutoScan", "radarSourceScanStats", "radarInbox", "radar"]);
   if (latest.radarSourceAutoScan !== true) {
     await chrome.storage.local.remove("radarSourceScanJob");
@@ -168,7 +170,7 @@ async function scanChunk() {
   });
 
   if (cursor < job.sourceIds.length) {
-    chrome.alarms.create("sourceScanContinue", { delayInMinutes: 1 });
+    chrome.alarms.create("sourceScanContinue", { delayInMinutes: 0.5 });
     return;
   }
 
@@ -181,6 +183,7 @@ async function scanChunk() {
       message: titles.join("\n") + (totalNew > titles.length ? "\n…到「線索與來源」看" : "\n到「線索與來源」看")
     });
   }
+  });
 }
 
 // 換了新版或新資料：先通知改了什麼，再做平常的提醒
@@ -208,7 +211,7 @@ async function runTick() {
   const d = await loadData();
   d.funding=d.funding.map(currentRound);
   const { radar, radarNotified = {} } = await chrome.storage.local.get(["radar", "radarNotified"]);
-  updateBadge(d.opportunities, radar?.me?.hidden || []);
+  updateBadge(d.opportunities.filter(o => radar?.showTw !== false || o.nat !== "tw" || radar?.me?.tracked?.[o.id]), radar?.me?.hidden || []);
   if (await checkReminders(radar, radarNotified, d)) await chrome.storage.local.set({ radarNotified });
   await checkNew(d, radar, up.told);
 }
@@ -252,7 +255,7 @@ async function saveClip(info, tab) {
   clipNotice("已存進線索", d.title + (d.deadline ? `\n截止 ${d.deadline}` : ""));
 }
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-  clipQueue = clipQueue.then(() => saveClip(info, tab)).catch(() => clipNotice("沒有存到", "請再試一次"));
+  clipQueue = clipQueue.then(() => RadarIntel.lock(() => saveClip(info, tab))).catch(() => clipNotice("沒有存到", "請再試一次"));
 });
 
 chrome.runtime.onInstalled.addListener(() => {

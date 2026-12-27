@@ -1,4 +1,4 @@
-# 徵件雷達 Open Call Radar 1.8.2
+# 徵件雷達 Open Call Radar 2.0.0
 
 攝影、策展、攝影書與駐村的徵件整理，台灣與亞洲為主，歐洲與全球為輔。只提供資訊和官方連結，不代為投件。
 
@@ -6,7 +6,7 @@
 
 1. 按 GitHub 頁面上方綠色的「Code」，選「Download ZIP」，解壓縮後把資料夾放在不會移動的位置（例如桌面）。
 2. 開 `chrome://extensions`，打開右上角「開發人員模式」，按「載入未封裝項目」，選這個資料夾。
-3. 點工具列的圖示開啟，不用先填任何資料。
+3. 點工具列的圖示開啟，不用先填任何資料。不是台灣籍的話，到「設定」關掉「顯示限台灣籍的項目」。
 
 ## 更新
 
@@ -28,26 +28,15 @@
 - **Picter**：Picter 上開放中的徵件，標出收了哪些、沒收的原因。
 - **線索與來源**：掃描、右鍵存的和匯入的線索，以及所有資料來源。
 
-## 1.8.2 更新
+## 2.0.0 重點
 
-- 設定頁拿掉「條件」和「常用素材」。年齡、居住地、在學限制改成直接寫簡章的規定，不再替你判斷符不符合。
-- 「最近新增」和「Picter」改成跟清單一樣，左邊選、右邊看詳細資料。
-- 清單加上欄位名稱，「＋」改成「追蹤」，並照換算後的截止時間排序。
+- 清單直接顯示金額。
+- 不是台灣籍的人可以收起限台灣籍的項目。
+- 掃描會發現官網上新出現的簡章和截止日。
+- 自己加的機構也能掃描，掃描可以中途停止。
+- 修正「讀網址」讀不到，以及線索互相蓋掉的問題。
 
-## 1.8.0 更新
-
-- 可以自己從 GitHub 更新，更新後通知改了什麼，並保留最近 12 次紀錄。
-
-## 1.7.0 更新
-
-- 新增「機構」頁。
-- 匯入：貼文字、截圖、海報、PDF 簡章、電子報，自動抓名稱和截止日，確認後存成線索。也能從補助名單、簡歷、評審名單反查機構。中、日、韓文圖片第一次用會下載語言檔。
-- 自動掃描改成依來源每 6 到 72 小時一次，讀不到的會拉長間隔。
-- 來源增加到 174 個，台灣、亞洲的由每週排程輪流查，歐美的由插件掃描。
-- 線索可以直接修正名稱、網址和日期；標過「不要」的不會再出現。
-- 要寄到才算的徵件會提醒。
-- 截止日有寫幾點的，日曆匯出會帶時間。
-- 更正關渡 × 東京藝大駐村的資格：限北藝大在學或畢業。
+每一版改了什麼，看[開發日誌](CHANGELOG.md)。
 
 ## 資料的限制
 
@@ -61,10 +50,11 @@
 
 - `data.js` 徵件與來源、`funding.js` 補助、`picter.js` Picter 清單、`research.js` 機構歷屆資料、`data.json` 由驗證程式產生
 - `page.*` 頁面、`org.js` 機構頁、`collect.js` `intake.js` `media.js` 匯入、`intel.js` 掃描頻率、`background.js` 通知與排程、`source-scanner.js` 掃描、`dates.js` 日期、`update.js` 更新、`version.json` 版本與檔案清單、`fit.js` 優先度
+- `CHANGELOG.md` 開發日誌
 - `vendor` 讀 PDF（pdf.js 5.6.205）和圖片文字（tesseract.js 7.0.0）的官方套件
 - `tools` 驗證與測試程式
 
 ```bash
-node tools/sync-permissions.mjs && node tools/validate.mjs data.js
-node tools/test-scanner.mjs && node tools/test-background.mjs && node tools/test-intake.mjs
+node tools/validate.mjs data.js
+node tools/test-scanner.mjs && node tools/test-background.mjs && node tools/test-intake.mjs && node tools/test-v2.mjs
 ```

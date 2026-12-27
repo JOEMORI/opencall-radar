@@ -22,7 +22,7 @@ const REGIONS = ["tw", "ea", "sea", "sa", "eu", "global"];
 const FEES = ["free", "paid", "unknown"];
 const ELIG = ["yes", "eu", "nl", "org", "check"];
 // 新增國家時，page.js 的 COUNTRY 也要加
-const COUNTRIES = ["TW","JP","KR","CN","HK","MO","MY","SG","KH","TH","ID","PH","VN","IN","NP","BD","LK",
+const COUNTRIES = ["BR", "TW","JP","KR","CN","HK","MO","MY","SG","KH","TH","ID","PH","VN","IN","NP","BD","LK",
   "FR","DE","NL","PL","GB","IT","ES","BE","PT","AT","CH","SI","GR","CY","CZ","DK","SE","NO","FI","IE","BG","US","EU","WW"];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -35,6 +35,10 @@ const validTz = tz => { try { new Intl.DateTimeFormat("en", { timeZone: tz }); r
 const ids = new Set();
 for (const o of list || []) {
   const p = `[${o.id}]`;
+  if (o.amount && (typeof o.amount !== "string" || o.amount.length > 16 || !(o.gives || []).includes("money"))) errs.push(`${p} amount 要是 16 字以內的短句，而且 gives 要有 money`);
+  if (o.nat && !["tw", "tw-res", "any", "some", "check"].includes(o.nat)) errs.push(`${p} 未知的國籍限制 nat：${o.nat}`);
+  if (o.nat === "some" && !o.natNote) errs.push(`${p} nat 是 some 要寫 natNote`);
+  if (!o.nat && (o.country === "TW" || /中華民國國籍|[臺台]灣籍/.test(o.eligibility || ""))) errs.push(`${p} 台灣或限台灣籍的項目要標 nat`);
   if(o.studentRule&&!["candidate","phd","during","graduate","check","none"].includes(o.studentRule))errs.push(`${p} 未知的學生資格規則`);
   if(o.briefUrl&&!/^https:\/\//.test(o.briefUrl))errs.push(`${p} 簡章需使用 HTTPS`);
   if(o.round && (!o.seriesId||!Number.isInteger(o.round)||o.round<1))errs.push(`${p} 缺系列或輪次格式錯誤`);
@@ -81,6 +85,7 @@ if (!Array.isArray(funding)) errs.push("FUNDING 不是陣列");
 for (const f of funding) {
   const p = `[補助 ${f.id}]`;
   if (!f.id || ids.has(f.id)) errs.push(`${p} id 缺少或與其他項目重複`);
+  if (f.nat && !["tw", "tw-res", "any", "some", "check"].includes(f.nat) || !f.nat && f.country === "TW") errs.push(`${p} 台灣的補助要標國籍限制 nat`);
   ids.add(f.id);
   for (const k of ["title", "org", "amount", "offers", "eligibility", "url"])
     if (!f[k] || typeof f[k] !== "string") errs.push(`${p} 缺 ${k}`);
@@ -170,22 +175,8 @@ if (fs.existsSync(manifestFile)) {
   catch { errs.push("manifest.json 不是有效 JSON"); }
   if (manifest) {
     if (manifest.manifest_version !== 3) errs.push("manifest 必須使用 Manifest V3");
-    const patterns = new Set([...(manifest.optional_host_permissions || []), ...(manifest.host_permissions || [])]);
-    const scanPatterns = new Set(["https://www.google.com/*"]); // Google 快訊 RSS
-    for (const source of sources.filter(x => x.url && x.scanMethod !== "manual" && x.readable !== false)) {
-      let pattern = "";
-      try { pattern = new URL(source.url).origin + "/*"; } catch {}
-      if (pattern) scanPatterns.add(pattern);
-      if (pattern && !patterns.has(pattern) && !patterns.has("https://*/*")) {
-        errs.push(`[來源 ${source.id}] 缺少對應的 optional_host_permissions：${pattern}`);
-      }
-    }
-    for (const pattern of manifest.optional_host_permissions || []) {
-      if (!scanPatterns.has(pattern)) errs.push(`optional_host_permissions 含未使用或不可掃描的網域：${pattern}`);
-    }
-    if ((manifest.optional_host_permissions || []).some(x => x === "<all_urls>" || x === "https://*/*" || x === "http://*/*")) {
-      errs.push("optional_host_permissions 不可要求所有網站的廣泛存取權限");
-    }
+    if (!(manifest.optional_host_permissions || []).includes("https://*/*")) errs.push("optional_host_permissions 要有 https://*/*（使用時仍逐站詢問）");
+    if ((manifest.host_permissions || []).some(x => x !== "https://submit.picter.com/*")) errs.push("host_permissions 不可以加其他網站");
   }
 }
 for (const o of [...(list || []), ...(ctx.self.FUNDING || [])]) if (o.via && !sids.has(o.via)) errs.push(`[${o.id}] via 指到不存在的來源：${o.via}`);

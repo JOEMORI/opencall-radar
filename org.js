@@ -60,7 +60,7 @@ const Orgs = (() => {
       ${s.note ? `<p class="org-note">${esc(s.note)}</p>` : ""}
       <div class="org-act">
         ${s.url ? `<a class="btn" href="${esc(s.home || s.url)}" target="_blank" rel="noopener">官網</a>` : ""}
-        ${!s.mine && A.readable(s) ? `<button class="btn ghost" type="button" data-source-scan="${esc(s.id)}" ${state.scanning ? "disabled" : ""}>掃描這個站</button>` : ""}
+        ${(s.mine ? A.watchSources([{ title: s.name, url: s.url }]).length : A.readable(s)) ? `<button class="btn ghost" type="button" data-source-scan="${esc(s.id)}" ${state.scanning ? "disabled" : ""}>掃描這個站</button>` : ""}
         ${s.mine ? `<button class="btn ghost" type="button" data-org-drop="${esc(s.id)}">移除</button>` : ""}
       </div>
       ${s.mine ? sec("官網", `<form class="org-url" data-org-url="${esc(s.id)}"><input type="url" name="url" value="${esc(s.url)}" placeholder="https://…" aria-label="官網網址"><button class="btn ghost" type="submit">儲存</button></form>${s.mine.origin ? `<p class="hint"><a href="${esc(s.mine.origin)}" target="_blank" rel="noopener">反查的出處</a></p>` : ""}`) : ""}
@@ -138,7 +138,7 @@ const Orgs = (() => {
     }
     if (e.target.dataset?.orgUrl) {
       e.preventDefault(); const raw = new FormData(e.target).get("url").trim(), url = safeHttpUrl(raw);
-      if (raw && !url) { toast("網址格式不對"); return; }
+      if (raw && !A.watchSources([{ title: "x", url }]).length) { toast("請填 https 開頭的公開網址"); return; }
       await setWatch(watch.map(w => watchId(w) === e.target.dataset.orgUrl ? { ...w, url } : w)); draw(); toast("已儲存");
     }
   });
@@ -151,5 +151,5 @@ const Orgs = (() => {
     extra = { cycles: ok(saved.cycles).filter(x => x.series && (x.open || x.close)), works: ok(saved.works).filter(x => x.title && x.artist) };
     const w = await store.get("radarOrgWatch"); watch = (Array.isArray(w) ? w : []).filter(x => typeof x?.title === "string" && x.title.trim());
   }
-  return { draw, init, add, hosts: () => new Set([...SOURCES, ...watch].map(s => A.host(s.url)).filter(Boolean)) };
+  return { draw, init, add, sources: () => A.watchSources(watch), hosts: () => new Set([...SOURCES, ...watch].map(s => A.host(s.url)).filter(Boolean)) };
 })();

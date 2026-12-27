@@ -93,7 +93,10 @@
     if(!out.length)return msg("沒有勾選，或勾選的都已經有了。");
     let count=out.length;
     if(mode==="call"){
-      const next=[...out,...state.inbox].slice(0,2000);await chrome.storage.local.set({radarInbox:next});
+      const next=await RadarIntel.lock(async()=>{
+        const now=(await chrome.storage.local.get("radarInbox")).radarInbox,all=[...out,...(Array.isArray(now)?now:state.inbox)].slice(0,2000);
+        await chrome.storage.local.set({radarInbox:all});return all;
+      });
       state.inbox=next;renderReview();
       $("reviewCount").textContent=next.filter(x=>x.status==="pending").length;
     }else{
@@ -128,6 +131,8 @@
     return work(async()=>{
       const url=validURL($("takeUrl").value);
       if(!url.startsWith("https://")||!domain(url).includes(".")||/^(?:\d+\.){3}\d+$|\.local$|\.localhost$/.test(domain(url)))throw Error("只能讀 https 開頭的公開網址。");
+      // 沒有這個網站的授權，瀏覽器會擋下讀取
+      if(self.chrome?.permissions?.request&&!await chrome.permissions.request({origins:[new URL(url).origin+"/*"]}))throw Error("沒有授權讀這個網站，請改貼文字。");
       msg("正在讀…");
       const res=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(18000)});
       if(!res.ok)throw Error("網站回應 "+res.status);
