@@ -1,4 +1,4 @@
-importScripts("data.js", "funding.js", "picter.js", "dates.js", "fit.js", "intel.js", "source-scanner.js");
+importScripts("data.js", "funding.js", "picter.js", "dates.js", "fit.js", "intel.js", "source-scanner.js", "update.js");
 
 // 每次都讀 data.json，週更後不用重新載入插件也能拿到最新資料；讀不到才用內建的 data.js
 async function loadData() {
@@ -57,7 +57,7 @@ async function checkReminders(radar, radarNotified, d) {
 }
 
 // 資料更新後的新項目：適合度高的機會、使用者符合居住條件的補助，合併成一則通知
-async function checkNew(d, radar) {
+async function checkNew(d, radar, quiet = false) {
   const {radarSeen,radarEditions={}}=await chrome.storage.local.get(["radarSeen","radarEditions"]);
   const items=[...d.opportunities,...d.funding];
   const sig=o=>[o.status,o.deadline,o.dueTime,o.tz].join("|");
@@ -75,7 +75,7 @@ async function checkNew(d, radar) {
   const funds = d.funding.filter(f => fresh.includes(f) && !hidden.has(f.id) && f.status!=="estimated" && (!f.deadline||!isOver(f)))
     .filter(f => !fundElig(f, me).some(e => e[0] === "bad"));
   const titles = [...opps, ...funds].map(o => o.title);
-  if (titles.length && radar?.notifyNew !== false) {
+  if (titles.length && !quiet && radar?.notifyNew !== false) {
     const parts = [opps.length ? `${opps.length} 件優先看的機會` : "", funds.length ? `${funds.length} 項補助` : ""].filter(Boolean).join("、");
     chrome.notifications.create(`new|${Date.now()}`, {
       type: "basic", iconUrl: "icons/128.png", priority: 1,
@@ -183,13 +183,34 @@ async function scanChunk() {
   }
 }
 
-async function tick() {
+// 換了新版或新資料：先通知改了什麼，再做平常的提醒
+async function checkUpdates() {
+  if (!self.RadarUpdate || !chrome.runtime.getManifest || !self.navigator?.locks) return { told: false };
+  try {
+    if (await RadarUpdate.auto()) return { reloading: true };
+    const u = await RadarUpdate.announce();
+    if (!u || await chrome.storage.local.get("radarNotifyUpdate").then(x => x.radarNotifyUpdate === false)) return { told: false };
+    const names = [...u.added, ...u.changed].map(x => x.title);
+    chrome.notifications.create(`update|${u.build}`, {
+      type: "basic", iconUrl: "icons/128.png", priority: 1,
+      title: u.version !== u.from ? `徵件雷達已更新到 ${u.version}` : `徵件雷達已更新：${RadarUpdate.summary(u)}`,
+      message: [u.note, u.version !== u.from ? RadarUpdate.summary(u) : "", ...names.slice(0, 3)].filter(Boolean).join("\n") + (names.length > 3 ? `\n…等 ${names.length} 筆` : "") || `資料日期 ${u.data}`
+    });
+    return { told: true };
+  } catch (e) { console.warn("update", e); return { told: false }; }
+}
+
+let ticking = null;
+const tick = () => ticking ||= runTick().finally(() => { ticking = null; });
+async function runTick() {
+  const up = await checkUpdates();
+  if (up.reloading) return;
   const d = await loadData();
   d.funding=d.funding.map(currentRound);
   const { radar, radarNotified = {} } = await chrome.storage.local.get(["radar", "radarNotified"]);
   updateBadge(d.opportunities, radar?.me?.hidden || []);
   if (await checkReminders(radar, radarNotified, d)) await chrome.storage.local.set({ radarNotified });
-  await checkNew(d, radar);
+  await checkNew(d, radar, up.told);
 }
 
 // ───── 右鍵存線索：只讀使用者自己選的文字與連結，不讀頁面其他內容 ─────
@@ -268,7 +289,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 chrome.notifications.onClicked.addListener(nid => {
   const [id] = nid.split("|");
-  const q = ["sourcescan", "clip"].includes(id) ? "view=review" : id === "new" ? "view=week" : `open=${encodeURIComponent(id)}`;
+  const q = ["sourcescan", "clip"].includes(id) ? "view=review" : id === "update" ? "view=me&updates=1" : id === "new" ? "view=week" : `open=${encodeURIComponent(id)}`;
   chrome.tabs.create({ url: chrome.runtime.getURL(`page.html?${q}`) });
   chrome.notifications.clear(nid);
 });

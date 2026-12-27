@@ -1214,6 +1214,8 @@ function renderMe() {
       <textarea data-mat="${k}" rows="${rows}" placeholder="${esc(hint)}">${esc(m[k])}</textarea></label>`;
   const hidden = p.hidden.map(id => byId[id]).filter(Boolean);
   document.getElementById("viewMe").innerHTML = `
+    <h2>更新</h2>
+    <div id="updates"></div>
     <h2>條件</h2>
     <p class="hint">用來判斷資格、年齡限制與「優先」，只存在這台電腦。填了預計回台月份，荷蘭與歐洲居住限定的項目會標出回台前或回台後截止；回台後把居住地改成台灣。</p>
     <div class="prof">
@@ -1232,6 +1234,7 @@ function renderMe() {
     <div class="prof">
       <label class="toggle"><input type="checkbox" id="notifyToggle"${state.notify ? " checked" : ""}> 追蹤中的項目在「該開始準備」與截止前 3 天跳出桌面通知</label>
       <label class="toggle"><input type="checkbox" id="notifyNewToggle"${state.notifyNew ? " checked" : ""}> 每週更新後，有「優先」的新機會或新補助時通知</label>
+      <label class="toggle"><input type="checkbox" id="notifyUpdateToggle"${upd.notify !== false ? " checked" : ""}> 自動更新後，通知我改了什麼</label>
     </div>
     <h2>資料備份與還原</h2>
     <p class="hint">完整備份追蹤清單、個人條件、常用素材、隱藏項目、線索、機構的標記與筆記、掃描紀錄。更換擴充功能資料夾或重新安裝前，先下載備份。</p>
@@ -1254,6 +1257,7 @@ function renderMe() {
     <h2>已隱藏<span class="n">${hidden.length}</span></h2>
     ${hidden.length ? `<div class="rows">${hidden.map(o => `<div class="ri hiddenrow"><span class="r-ctry r-${o.region}"><span class="cf">${countryOf(o)[0]}</span><span class="cn">${esc(countryOf(o)[1])}</span></span><span class="r-main"><span class="r-title">${esc(o.title)}</span><span class="r-sub">${o.deadline ? fmtFull(o.deadline) : ""}</span></span><button class="link" data-hide="${o.id}">取消隱藏</button></div>`).join("")}</div>` : `<p class="hint">沒有隱藏的項目。</p>`}`;
   updateCounts();
+  renderUpdates();
 }
 // 資料來源：每週資料維護時依此清單人工／批次查核
 const SRC_REGION = { tw: "台灣", asia: "亞洲", eu: "歐洲", global: "全球" };
@@ -1633,18 +1637,96 @@ function rerenderKeepDetail(id) {
 // ───── 有新版或新資料時提醒 ─────
 // 插件資料夾被更新後，頁面會讀到新檔，但外殼要重新載入；資料更新後，開著的分頁也要重新整理
 const version = () => { try { return chrome.runtime.getManifest().version; } catch (e) { return ""; } };
-async function checkFresh() {
-  let kind = "";
+const pageBuild = self.RadarUpdate?.disk().then(v => v?.build || "") ?? Promise.resolve("");
+const upd = { busy: false, error: "", status: "none", log: [], info: null };
+const when = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+async function readUpdates() {
+  const log = await store.get("radarUpdates");
+  upd.log = Array.isArray(log) ? log.filter(u => u && Array.isArray(u.added) && Array.isArray(u.changed) && Array.isArray(u.removed)) : [];
+  if (!self.RadarUpdate) return;
+  try { upd.status = await RadarUpdate.status(); upd.info = await RadarUpdate.available(); } catch (e) {}
+}
+async function checkFresh(remote = true) {
+  if (upd.busy) return;
+  let kind = "", html = "";
   try {
     const read = async f => (await fetch(chrome.runtime.getURL(f), { cache: "no-store" })).json();
     const m = await read("manifest.json");
     if (m.version && m.version !== version()) kind = "app";
-    else { const d = await read("data.json"); if (d.updated && self.DATA_UPDATED && d.updated > self.DATA_UPDATED) kind = "data"; }
+    else {
+      const d = await read("data.json"), v = await self.RadarUpdate?.disk();
+      if ((d.updated && self.DATA_UPDATED && d.updated > self.DATA_UPDATED) || (v && v.build > await pageBuild)) kind = "data";
+    }
   } catch (e) { return; }
+  await readUpdates();
+  const last = upd.log[0];
+  if (kind === "app") html = `<span>插件檔案已經換成新版。</span><button class="btn" type="button" data-reload>重新載入</button>`;
+  else if (kind === "data") html = `<span>徵件資料已經更新，重新整理就會看到。</span><button class="btn" type="button" data-reload>重新整理</button>`;
+  else if (upd.error) { kind = "error"; html = `<span>${esc(upd.error)}</span><button class="btn" type="button" data-update-now>再試一次</button><a href="${RadarUpdate.ZIP}">手動下載</a><button class="link" type="button" data-update-dismiss>關閉</button>`; }
+  else if (upd.info) {
+    kind = "new";
+    html = `<span>${upd.info.version !== version() ? `有新版 ${esc(upd.info.version)}${upd.info.note ? `：${esc(upd.info.note)}` : ""}` : `有新的徵件資料（${when(upd.info.build)}）`}</span><button class="btn" type="button" data-update-now>現在更新</button>`;
+  } else if (last && !last.seen) {
+    kind = "done";
+    html = `<span>${when(last.at)} 已更新${last.version !== last.from ? `到 ${esc(last.version)}` : ""}：${esc(RadarUpdate.summary(last))}</span><button class="btn" type="button" data-update-log>看改了什麼</button><button class="link" type="button" data-update-seen>知道了</button>`;
+  } else if (upd.status === "ask") {
+    kind = "ask";
+    html = `<span>要自動更新的話，再允許一次。Chrome 問的時候選「每次造訪都允許」。</span><button class="btn" type="button" data-update-allow>允許自動更新</button>`;
+  }
   const bar = document.getElementById("fresh");
-  bar.hidden = !kind; bar.dataset.kind = kind;
-  bar.innerHTML = kind === "app" ? `<span>插件檔案已經換成新版。</span><button class="btn" type="button" data-reload>重新載入</button>`
-    : kind === "data" ? `<span>資料更新了。</span><button class="btn" type="button" data-reload>重新整理</button>` : "";
+  bar.hidden = !kind; bar.dataset.kind = kind; bar.innerHTML = html;
+  if (state.view === "me") renderUpdates();
+  if (remote && self.RadarUpdate) {
+    const before = upd.info?.build;
+    RadarUpdate.check(5 * 60e3).then(() => RadarUpdate.available()).then(i => { if (i?.build !== before) checkFresh(false); }).catch(() => {});
+  }
+}
+function updateRow(u) {
+  const li = (x, extra) => `<li>${byId[x.id] ? `<button class="link" type="button" data-update-open="${esc(x.id)}">${esc(x.title)}</button>` : esc(x.title)}${extra ? ` <span class="hint">${esc(extra)}</span>` : ""}</li>`;
+  const part = (t, list, f) => list.length ? `<h4>${t} ${list.length}</h4><ul>${list.map(x => li(x, f(x))).join("")}</ul>` : "";
+  return `<details class="up-item"${u === upd.log[0] ? " open" : ""}><summary><b>${when(u.at)}</b> ${u.version !== u.from ? `版本 ${esc(u.version)}，` : ""}${esc(RadarUpdate.summary(u))}</summary>
+    ${u.note ? `<p>${esc(u.note)}</p>` : ""}${part("新增", u.added, x => x.deadline ? `${x.deadline} 截止` : "")}${part("異動", u.changed, x => x.why)}${part("移除", u.removed, () => "")}</details>`;
+}
+function renderUpdates() {
+  const box = document.getElementById("updates");
+  if (!box || !self.RadarUpdate) return;
+  const S = {
+    on: ["自動更新已開啟。Chrome 開著時會自己換好，換完通知你。", `<button class="btn ghost" type="button" data-update-off>關掉自動更新</button>`],
+    ask: ["還要再允許一次。Chrome 問的時候選「每次造訪都允許」，之後就會自己更新。", `<button class="btn" type="button" data-update-allow>允許自動更新</button>`],
+    none: ["還沒開啟自動更新。按下後選插件的 opencall-radar 資料夾，只要選一次。", `<button class="btn" type="button" data-update-allow>開啟自動更新</button>`],
+    off: ["自動更新關著，有新版時只會在上方提醒。", `<button class="btn" type="button" data-update-allow>開啟自動更新</button>`]
+  }[upd.status];
+  box.innerHTML = `<div class="up-row"><p>${S[0]}</p>${S[1]}<button class="btn ghost" type="button" data-update-check>檢查更新</button></div>
+    ${upd.log.length ? `<div class="up-log">${upd.log.map(updateRow).join("")}</div>` : `<p class="hint">之後每次更新，改了什麼都會列在這裡。</p>`}`;
+}
+async function markUpdatesSeen() {
+  if (!upd.log.some(u => !u.seen)) return;
+  await store.set("radarUpdates", upd.log.map(u => ({ ...u, seen: true })));
+  checkFresh(false);
+}
+function showUpdates() { state.view = "me"; persist(); render(); renderUpdates(); scrollTo(0, 0); markUpdatesSeen(); }
+async function updateNow() {
+  if (upd.busy) return;
+  upd.busy = true; upd.error = "";
+  const bar = document.getElementById("fresh");
+  try {
+    const did = await RadarUpdate.now(() => { bar.innerHTML = `<span>更新中…</span>`; });
+    if (did) {
+      clearTimeout(saveTimer); await saveNow();
+      if (await RadarUpdate.needsReload()) { await store.set("radarReopen", Date.now()); chrome.runtime.reload(); return; }
+      await RadarUpdate.announce(); location.reload(); return;
+    }
+    toast("已經是最新版");
+  } catch (e) { if (e.cancel) toast(e.message); else upd.error = e.message || "更新沒有完成"; }
+  upd.busy = false; checkFresh(false);
+}
+async function allowUpdates() {
+  try { await RadarUpdate.useFolder(); await store.set("radarAutoUpdate", true); toast("自動更新已開啟"); }
+  catch (e) { toast(e.message || "沒有開啟"); }
+  checkFresh(false);
+}
+async function checkUpdateNow() {
+  try { await RadarUpdate.check(0); await checkFresh(false); if (!upd.info) toast("已經是最新版"); } catch (e) { toast("連不上 GitHub，等一下再試"); }
 }
 async function reloadApp() {
   clearTimeout(saveTimer); await saveNow();
@@ -1677,6 +1759,14 @@ document.addEventListener("click", e => {
     state.selected = null; persist(); render(); return;
   }
   if (q("[data-reload]")) { reloadApp(); return; }
+  if (q("[data-update-now]")) { updateNow(); return; }
+  if (q("[data-update-allow]")) { allowUpdates(); return; }
+  if (q("[data-update-off]")) { store.set("radarAutoUpdate", false).then(() => checkFresh(false)); return; }
+  if (q("[data-update-check]")) { checkUpdateNow(); return; }
+  if (q("[data-update-log]")) { showUpdates(); return; }
+  if (q("[data-update-seen]")) { markUpdatesSeen(); return; }
+  if (q("[data-update-dismiss]")) { upd.error = ""; checkFresh(false); return; }
+  if ((x = q("[data-update-open]"))) { openDetail(x.dataset.updateOpen); return; }
   if (q("#topOnly")) { state.filters.onlyTop = !state.filters.onlyTop; state.selected = null; persist(); render(); return; }
   if ((x = q("[data-ftype]"))) { state.filters.type = x.dataset.ftype; state.selected = null; persist(); render(); return; }
   if (q("[data-pic=reload]")) { fetchPicter(true); return; }
@@ -1820,6 +1910,7 @@ document.addEventListener("change", e => {
   if (["onlyStar", "onlyFree", "onlyDirect", "hideSelf", "onlyPicter", "hideAny"].includes(el.id)) { state.filters[el.id] = el.checked; persist(); render(); return; }
   if (el.id === "sort") { state.sort = el.value; persist(); render(); return; }
   if (el.id === "notifyToggle") { state.notify = el.checked; persist(); return; }
+  if (el.id === "notifyUpdateToggle") { upd.notify = el.checked; store.set("radarNotifyUpdate", el.checked); return; }
   if (el.id === "notifyNewToggle") { state.notifyNew = el.checked; persist(); return; }
   if (el.id === "fundUse") { state.fundF.use = el.value; persist(); render(); return; }
   if (el.id === "fundMine") { state.fundF.mine = el.checked; persist(); render(); return; }
@@ -1865,6 +1956,7 @@ document.addEventListener("visibilitychange", () => {
 // 右鍵存線索或背景掃描寫入時，開著的頁面同步更新，避免用舊清單蓋掉
 try {
   chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes.radarUpdates) checkFresh(false);
     if(area==="local"&&changes.radarSourceScanStats?.newValue){
       state.sourceStats=changes.radarSourceScanStats.newValue;
       if (state.view === "review" && !state.scanning) renderReview();
@@ -1945,10 +2037,12 @@ function tidyState() {
   if (pl?.items?.length) Object.assign(state.pic, { live: pl.items, at: pl.at });
   if (!Array.isArray(state.me.seen)) state.me.seen = [...data, ...funds].map(o => o.id);
   await Orgs.init();
+  upd.notify = await store.get("radarNotifyUpdate");
+  await readUpdates();
   refreshSnaps();
   persist();
   render();
-  checkFresh();
+  if (params.get("updates")) showUpdates(); else checkFresh();
   const openId = params.get("open");
   if (openId && byId[openId]) {
     if (byId[openId].isFund) openDetail(openId);

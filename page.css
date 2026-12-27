@@ -761,3 +761,19 @@ dialog::backdrop { background: rgba(10, 30, 26, .5); }
 .org-ctrl input, .org-ctrl select, .org-url input, .org-pane textarea, .take select, .take textarea, .take input[type=url], .take-card input:not([type=checkbox]), .lead-edit input { box-sizing: border-box; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; }
 .take select, .take textarea, .take input[type=url], .take-card input:not([type=checkbox]) { background: var(--bg); }
 .org-star.on, .org-star.on:hover { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+
+/* 更新 */
+.fresh a { color: inherit; font-size: 13px; }
+.fresh .link { color: inherit; }
+#updates { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: 14px; }
+.up-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.up-row p { margin: 0; flex: 1 1 320px; }
+#updates > .hint { margin: 10px 0 0; }
+.up-log { margin-top: 12px; }
+.up-item { border-top: 1px solid var(--line); padding: 10px 0; }
+.up-item summary { cursor: pointer; }
+.up-item h4 { margin: 10px 0 4px; font-size: 13px; color: var(--muted); }
+.up-item ul { margin: 0; padding-left: 20px; }
+.up-item li { margin: 3px 0; }
+.up-item li .link { font-size: 14px; color: var(--ink); text-align: left; }
+.up-item li .hint { margin: 0 0 0 6px; color: var(--muted); }
