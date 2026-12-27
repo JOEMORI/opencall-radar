@@ -134,6 +134,11 @@
     return null;
   }
 
+  // 同時提到攝影和策展的，歸到攝影策展
+  const PHOTO_WORD = /攝影|摄影|写真|寫真|影像|사진|photograph|fotograf|photographie|\bphotos?\b|lens[-\s]?based|image[-\s]?based/i;
+  const CURATOR_WORD = /策展|キュレー[ショトー]|큐레이[터팅]|curat(?:or|ing|orial)|commissaire d.exposition/i;
+  const photoCuration = (hit, title) => hit && PHOTO_WORD.test(title) && CURATOR_WORD.test(title) ? { ...hit, category: "photocur" } : hit;
+
   // 找截止日：西元、民國、英文月份。只取「截止」附近的日期，找不到就回傳空字串
   const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
   // 保留多輪日期。只把明確的連接詞當作期間，分開結果、活動和收件。
@@ -420,10 +425,10 @@
       if (!title || title.length < (CJK.test(title) ? 5 : 8)) continue;
       const haystack = `${title} ${anchorText} ${contextText} ${new URL(href).pathname}`;
       let kind;
-      if (CJK.test(title)) kind = classifyCjk(title, contextText.length < 500 ? contextText : "", source);
+      if (CJK.test(title)) kind = photoCuration(classifyCjk(title, contextText.length < 500 ? contextText : "", source), title);
       else {
         if (!OPPORTUNITY_PATTERN.test(haystack)) continue;
-        kind = classify(haystack, source);
+        kind = photoCuration(classify(haystack, source), title);
       }
       if (!kind || CLOSED.test(title)) continue;
       if (source?.repost && contextText.length < 500 && tooOld(datesIn(contextText)[0]?.v)) continue;
@@ -457,7 +462,7 @@
         const haystack = `${title} ${description} ${node['@type'] || ""} ${url}`;
         const cjk = CJK.test(title);
         if (title.length >= (cjk ? 5 : 8) && url && (cjk || OPPORTUNITY_PATTERN.test(haystack))) {
-          const kind = cjk ? classifyCjk(title, description.slice(0, 400), source) : classify(haystack, source);
+          const kind = photoCuration(cjk ? classifyCjk(title, description.slice(0, 400), source) : classify(haystack, source), `${title} ${description.slice(0, 400)}`);
           const t=timing(`${title} ${description}`);
           if (kind&&(!t.deadline||t.deadline>=todayIso())) out.push({
             ...t,title: title.slice(0, 180), url, category: kind.category,
@@ -513,7 +518,7 @@
       }
       const cjk = CJK.test(title);
       if (!cjk && !OPPORTUNITY_PATTERN.test(haystack) && !(source?.id==="opencall-list" && /photo|grant|opportunit|residen|weekly|digest/i.test(haystack))) continue;
-      const kind = cjk ? classifyCjk(title, description.slice(0, 400), source) : classify(haystack, source);
+      const kind = photoCuration(cjk ? classifyCjk(title, description.slice(0, 400), source) : classify(haystack, source), `${title} ${description.slice(0, 400)}`);
       if (!kind) continue;
       if (source?.repost && tooOld(date)) continue;
       const {deadline,deadlines} = timing(`${title} ${description}`);
@@ -621,7 +626,7 @@
       if(!title||!url||/^(closed|expired|draft)$/i.test(r.status))continue;
       const snippet=stripTags([r.type,r.location,r.fee,r.summary||r.description,r.disciplines,r.medium,r.tags].filter(Boolean).join(" ")).slice(0,800);
       const text=title+" "+snippet;
-      const kind=classify(text,source)||(CJK.test(title)?classifyCjk(title+" 徵件",snippet,source):null);
+      const kind=photoCuration(classify(text,source)||(CJK.test(title)?classifyCjk(title+" 徵件",snippet,source):null),title);
       if(!kind||/\b(?:painting only|dance only|ceramics only|music only)\b/i.test(text))continue;
       const rawDue=String(r.deadline||r.due||r.deadline_date||r.closes_at||"");
       const when=timing((rawDue?"Deadline: "+rawDue+"\n":"")+snippet);

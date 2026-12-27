@@ -18,7 +18,7 @@ self.fitScore = function (o, mode, foreign = false) {
     case "org": s -= 2; con.push("要找機構提名"); break;
     case "check": con.push("資格待確認"); break;
   }
-  if (!o.for.some(f => roles.includes(f))) s -= 4;
+  if (mode === "photocur" ? !o.photocur : !o.for.some(f => roles.includes(f))) s -= 4;
   if (o.region === "tw") { s += 2; why.push("台灣"); }
   else if (self.ASIA.includes(o.region)) { s += 2; why.push("亞洲"); }
   // 比賽獎金只有得獎才拿得到，加分比補助和酬勞少

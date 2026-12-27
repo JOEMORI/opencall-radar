@@ -10,11 +10,13 @@
 // deadline: YYYY-MM-DD（主辦方當地日期）；dueTime: HH:MM；tz: IANA 時區
 // twEligible: yes / eu / nl / org / check；非 yes 必須填 twNote
 // selfFunded: true 表示自費駐村，必須填費用金額與說明
+// photocur: true 表示攝影策展（策展人或研究者能投，內容是攝影或影像）
 // checked: 最後一次到主辦方官網核對的日期；via: 發現來源 id
 
 self.DATA_UPDATED = "2026-12-27";
 
 // 匯率：2026/12/24 臺灣銀行即期買賣中價（16:01 掛牌；MXN 依國際報價約略值）。
+// 只用來估報名費高低，畫面一律顯示原幣
 self.FX = {"TWD":1,"EUR":35.32,"USD":33.05,"JPY":0.2041,"GBP":42.22,"HKD":4.216,"MXN":1.67};
 self.FX_DATE = "2026-12-24";
 
@@ -121,7 +123,8 @@ self.SOURCES = [
     "tags": [
       "photo",
       "curator",
-      "photobook"
+      "photobook",
+      "photocur"
     ],
     "scanMethod": "official",
     "country": "TW"
@@ -312,7 +315,8 @@ self.SOURCES = [
     "note": "策展",
     "tags": [
       "curator",
-      "photo"
+      "photo",
+      "photocur"
     ],
     "scanMethod": "website",
     "defaultCategory": "curator"
@@ -627,7 +631,8 @@ self.SOURCES = [
       "photo",
       "curator",
       "photobook",
-      "residency"
+      "residency",
+      "photocur"
     ],
     "scanMethod": "directory",
     "defaultCategory": "photo"
@@ -728,7 +733,8 @@ self.SOURCES = [
     "cadence": "mon",
     "note": "攝影策展、攝影機構職缺及攝影策展計畫；排除一般美術策展職缺",
     "tags": [
-      "curator"
+      "curator",
+      "photocur"
     ],
     "scanMethod": "directory",
     "defaultCategory": "curator"
@@ -746,7 +752,8 @@ self.SOURCES = [
     "tags": [
       "photo",
       "curator",
-      "photobook"
+      "photobook",
+      "photocur"
     ],
     "scanMethod": "official",
     "defaultCategory": "photo",
@@ -765,7 +772,8 @@ self.SOURCES = [
     "tags": [
       "photo",
       "photobook",
-      "curator"
+      "curator",
+      "photocur"
     ],
     "scanMethod": "official",
     "defaultCategory": "photo",
@@ -802,7 +810,8 @@ self.SOURCES = [
       "photo",
       "photobook",
       "curator",
-      "residency"
+      "residency",
+      "photocur"
     ],
     "scanMethod": "official",
     "defaultCategory": "photo"
@@ -837,7 +846,8 @@ self.SOURCES = [
       "photo",
       "photobook",
       "curator",
-      "residency"
+      "residency",
+      "photocur"
     ],
     "scanMethod": "official",
     "defaultCategory": "photo",
@@ -940,7 +950,8 @@ self.SOURCES = [
     "tags": [
       "photo",
       "curator",
-      "photobook"
+      "photobook",
+      "photocur"
     ],
     "scanMethod": "official",
     "defaultCategory": "photo",
@@ -1036,7 +1047,8 @@ self.SOURCES = [
     "cadence": "mon",
     "tags": [
       "photo",
-      "curator"
+      "curator",
+      "photocur"
     ],
     "scanMethod": "official",
     "note": "攝影節策展人選片與攝影師媒合獎項；逐屆更新官方徵件頁。"
@@ -1051,7 +1063,8 @@ self.SOURCES = [
     "cadence": "mon",
     "tags": [
       "photo",
-      "curator"
+      "curator",
+      "photocur"
     ],
     "scanMethod": "official",
     "defaultCategory": "photo",
@@ -1118,7 +1131,8 @@ self.SOURCES = [
     "tags": [
       "photo",
       "curator",
-      "photobook"
+      "photobook",
+      "photocur"
     ],
     "scanMethod": "website",
     "note": "攝影機構整理攝影師、策展人、出版與展覽相關機會；每項需回主辦方核實。",
@@ -1137,7 +1151,8 @@ self.SOURCES = [
     "tags": [
       "photo",
       "curator",
-      "photobook"
+      "photobook",
+      "photocur"
     ],
     "scanMethod": "official",
     "note": "每年 8 月底截止，免費，不限國籍",
@@ -1185,7 +1200,8 @@ self.SOURCES = [
       "photo",
       "photobook",
       "residency",
-      "curator"
+      "curator",
+      "photocur"
     ],
     "scanMethod": "website",
     "note": "攝影節官方入口，包含展覽、攝影書計畫、青年攝影師平台與駐村資訊；需逐項查核。",
@@ -1308,7 +1324,8 @@ self.SOURCES = [
       "photo",
       "residency",
       "photobook",
-      "curator"
+      "curator",
+      "photocur"
     ],
     "scanMethod": "official",
     "url": "https://deck.sg/whatson/?type=open-call",
@@ -1330,7 +1347,8 @@ self.SOURCES = [
       "photo",
       "curator",
       "photobook",
-      "residency"
+      "residency",
+      "photocur"
     ],
     "scanMethod": "official",
     "url": "https://reminders-project.org/en/",
@@ -1370,7 +1388,8 @@ self.SOURCES = [
     "tags": [
       "photo",
       "curator",
-      "photobook"
+      "photobook",
+      "photocur"
     ],
     "scanMethod": "official",
     "url": "https://jipfest.com/categories/updates/",
@@ -1427,7 +1446,8 @@ self.SOURCES = [
     "tags": [
       "photo",
       "curator",
-      "photobook"
+      "photobook",
+      "photocur"
     ],
     "scanMethod": "official",
     "url": "https://www.photoonetaipei.com/",
@@ -1483,7 +1503,8 @@ self.SOURCES = [
       "photo",
       "residency",
       "curator",
-      "photobook"
+      "photobook",
+      "photocur"
     ],
     "scanMethod": "api",
     "url": "https://chancehub.ai/api/opportunities?locale=en&limit=50",
@@ -1602,7 +1623,8 @@ self.SOURCES = [
       "photo",
       "photobook",
       "residency",
-      "curator"
+      "curator",
+      "photocur"
     ],
     "note": "以機構反查整理攝影獎助、出版及駐村網站。名錄連結不直接視為徵件。",
     "checked": "2026-12-26",
@@ -2065,7 +2087,8 @@ self.SOURCES = [
     "kind": "fund",
     "tags": [
       "photo",
-      "curator"
+      "curator",
+      "photocur"
     ],
     "scanMethod": "official",
     "cadence": "mon",
@@ -3596,7 +3619,8 @@ self.SOURCES = [
       "photo",
       "residency",
       "curator",
-      "photobook"
+      "photobook",
+      "photocur"
     ],
     "scanMethod": "rss",
     "news": true,
@@ -3616,7 +3640,8 @@ self.SOURCES = [
       "photo",
       "residency",
       "curator",
-      "photobook"
+      "photobook",
+      "photocur"
     ],
     "scanMethod": "rss",
     "news": true,
@@ -3636,7 +3661,8 @@ self.SOURCES = [
       "photo",
       "residency",
       "curator",
-      "photobook"
+      "photobook",
+      "photocur"
     ],
     "scanMethod": "rss",
     "news": true,
@@ -3655,7 +3681,8 @@ self.SOURCES = [
       "photo",
       "residency",
       "curator",
-      "photobook"
+      "photobook",
+      "photocur"
     ],
     "scanMethod": "rss",
     "news": true,
@@ -3679,6 +3706,136 @@ self.SOURCES = [
     "note": "皮革駐村，一年四季",
     "added": "2026-12-27",
     "checked": "2026-12-27"
+  },
+  {
+    "id": "gnews-photocur-tw",
+    "name": "Google 新聞：攝影策展徵件",
+    "country": "TW",
+    "tier": "scan",
+    "url": "https://news.google.com/rss/search?q=%22%E6%94%9D%E5%BD%B1%22%20%22%E7%AD%96%E5%B1%95%22%20(%22%E5%BE%B5%E4%BB%B6%22%20OR%20%22%E5%BE%B5%E9%81%B8%22%20OR%20%22%E8%A3%9C%E5%8A%A9%22)%20when%3A45d&gl=TW&hl=zh-Hant&ceid=TW%3Azh-Hant",
+    "region": "tw",
+    "kind": "hub",
+    "tags": [
+      "photocur",
+      "curator",
+      "photo"
+    ],
+    "scanMethod": "rss",
+    "news": true,
+    "cadence": "thu",
+    "note": "只看近 45 天的報導，找攝影策展的公告",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "gnews-photocur-jp",
+    "name": "Google 新聞：日文攝影策展公募",
+    "country": "JP",
+    "tier": "scan",
+    "url": "https://news.google.com/rss/search?q=(%22%E5%86%99%E7%9C%9F%22%20OR%20%22%E5%86%99%E7%9C%9F%E5%B1%95%22)%20%22%E3%82%AD%E3%83%A5%E3%83%AC%E3%83%BC%E3%82%BF%E3%83%BC%22%20(%22%E5%85%AC%E5%8B%9F%22%20OR%20%22%E5%8B%9F%E9%9B%86%22)%20when%3A45d&gl=JP&hl=ja-JP&ceid=JP%3Aja",
+    "region": "asia",
+    "kind": "hub",
+    "tags": [
+      "photocur",
+      "curator",
+      "photo"
+    ],
+    "scanMethod": "rss",
+    "news": true,
+    "cadence": "thu",
+    "note": "只看近 45 天的報導，找攝影策展的公告",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "gnews-photocur-en",
+    "name": "Google 新聞：英文攝影策展徵件",
+    "tier": "scan",
+    "url": "https://news.google.com/rss/search?q=%22photography%22%20(%22curator%22%20OR%20%22curatorial%22)%20(%22open%20call%22%20OR%20%22fellowship%22%20OR%20%22grant%22)%20when%3A45d&gl=US&hl=en-US&ceid=US%3Aen",
+    "region": "global",
+    "kind": "hub",
+    "tags": [
+      "photocur",
+      "curator",
+      "photo"
+    ],
+    "scanMethod": "rss",
+    "news": true,
+    "cadence": "thu",
+    "note": "只看近 45 天的報導，找攝影策展的公告",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "institut-photo",
+    "name": "Institut pour la photographie",
+    "country": "FR",
+    "tier": "scan",
+    "url": "https://institut-photo.com/en/soutien-recherche-creation/2020",
+    "region": "eu",
+    "kind": "org",
+    "cadence": "mon",
+    "note": "每年一次的研究與創作補助，12 月初截止",
+    "tags": [
+      "photo",
+      "curator",
+      "photocur"
+    ],
+    "scanMethod": "official",
+    "checked": "2026-12-27",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "image-centre",
+    "name": "The Image Centre",
+    "country": "CA",
+    "tier": "scan",
+    "url": "https://theimagecentre.ca/fellowship",
+    "region": "global",
+    "kind": "org",
+    "cadence": "mon",
+    "note": "攝影研究金，每年一輪",
+    "tags": [
+      "photo",
+      "curator",
+      "photocur"
+    ],
+    "scanMethod": "official",
+    "checked": "2026-12-27",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "cca-photo",
+    "name": "CCA 加拿大建築中心｜攝影研究 Program",
+    "country": "CA",
+    "tier": "scan",
+    "url": "https://www.cca.qc.ca/en/cca-photography-research-fellowship-program",
+    "region": "global",
+    "kind": "org",
+    "cadence": "mon",
+    "note": "攝影研究駐留，每月 CA$5,000；下次 2027 年 9 月開放，資格到時再查",
+    "tags": [
+      "photo",
+      "curator",
+      "photocur"
+    ],
+    "scanMethod": "official",
+    "checked": "2026-12-27",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "muryow",
+    "name": "ギャラリー無量｜策展公募 Program",
+    "country": "JP",
+    "tier": "scan",
+    "url": "https://www.gallery-muryow.com/curation2027",
+    "region": "asia",
+    "kind": "org",
+    "cadence": "mon",
+    "note": "每年秋天的策展公募",
+    "tags": [
+      "curator"
+    ],
+    "scanMethod": "official",
+    "checked": "2026-12-27",
+    "added": "2026-12-27"
   }
 ];
 
@@ -4162,7 +4319,8 @@ self.OPPORTUNITIES = [
     "periodTo": "2028-09",
     "periodNote": "依上屆：研究六個月到夏天，9 月起製作",
     "url": "https://www.rencontres-arles.com/fr/bourse-de-recherche-curatoriale-2027",
-    "amount": "最高 €20,000"
+    "amount": "最高 €20,000",
+    "photocur": true
   },
   {
     "id": "vital-impacts",
@@ -4200,7 +4358,7 @@ self.OPPORTUNITIES = [
     "source": "picter",
     "checked": "2026-12-03",
     "url": "https://phmuseum.com/awards/vital-impacts-environmental-photography-grant-2027",
-    "amount": "$5,000 到 20,000"
+    "amount": "US$5,000 起"
   },
   {
     "id": "arles-discovery",
@@ -4325,7 +4483,8 @@ self.OPPORTUNITIES = [
     "checked": "2026-12-24",
     "periodFrom": "2027-04-17",
     "periodTo": "2027-05-16",
-    "url": "https://kgplus.kyotographie.jp/en/topics/30115"
+    "url": "https://kgplus.kyotographie.jp/en/topics/30115",
+    "photocur": true
   },
   {
     "id": "a4-residency",
@@ -4420,7 +4579,7 @@ self.OPPORTUNITIES = [
   },
   {
     "id": "hk-photobook-dummy",
-    "title": "香港攝影書節 Dummy Award 2027",
+    "title": "香港攝影書節 2027 徵書（Dummy Award／Photozine Award）",
     "org": "香港攝影書節 Hong Kong Photobook Festival（光影作坊）",
     "type": "photobook",
     "for": [
@@ -4439,14 +4598,15 @@ self.OPPORTUNITIES = [
       "money",
       "show"
     ],
-    "offers": "最多 15 本入圍並於 2027 香港攝影書節展出；首獎最高 HKD 20,000 補助參加國際攝影書節或自費出版",
-    "eligibility": "不限年齡國籍，個人或團體；未出版或自費出版、未與出版社簽約，2024/1/1 後完成",
+    "offers": "兩個獎，同一作品只能投其中一個。Dummy Award（樣書）：最多 15 本入圍，首獎最高 HKD 20,000。Photozine Award（小誌）：公開組與學生組各選 10 件入圍、3 位得獎，首獎最高 HKD 3,000。獎金用來補助參加國際攝影書節或自費出版；入圍作品在 2027 香港攝影書節展出",
+    "eligibility": "不限國籍。Dummy：個人或團體，未出版或自費出版、未與出版社簽約，2024/1/1 後完成。Photozine：主題「香港」，32 頁以內，2026/1/1 後完成，自費出版或未出版；學生組限全日制學生（團體需全員是學生）",
     "twEligible": "yes",
     "requirements": [
-      "線上登記，上傳全書 PDF 和封面圖，列印確認證明隨書繳交",
-      "郵寄或親送 1 本實體 dummy 到香港灣仔",
+      "線上登記，上傳全書 PDF 和封面圖",
+      "郵寄或親送 1 本實體書到香港灣仔，附登記確認",
+      "Photozine 信封註明 Hong Kong Photozine Award 2027；學生組上傳學生證或在學證明",
       "入圍後 21 天內再寄 1 本",
-      "語言不限；同一作品只能投 dummy 或 zine 其中一項"
+      "同一作品只能投 Dummy 或 Photozine 其中一個"
     ],
     "prestige": 2,
     "added": "2026-11-05",
@@ -4538,7 +4698,7 @@ self.OPPORTUNITIES = [
       90,
       90
     ],
-    "amount": "$3,000 加週津貼"
+    "amount": "US$3,000 加週津貼"
   },
   {
     "id": "hangar-lisbon",
@@ -5222,7 +5382,7 @@ self.OPPORTUNITIES = [
     "checked": "2026-11-30",
     "url": "https://phmuseum.com/awards/2026-paris-photo-aperture-photobook-awards",
     "opensEst": "2027-06",
-    "amount": "獎金 $10,000"
+    "amount": "獎金 US$10,000"
   },
   {
     "id": "mmca-changdong",
@@ -5741,7 +5901,8 @@ self.OPPORTUNITIES = [
     "url": "https://threeshadows.cn/jimei-arles/curatorial-award/2024-open-call",
     "nat": "some",
     "natNote": "限中國大陸、港澳、台灣",
-    "amount": "首獎 RMB 10 萬"
+    "amount": "首獎 RMB 10 萬",
+    "photocur": true
   },
   {
     "id": "smith-grant",
@@ -6199,7 +6360,8 @@ self.OPPORTUNITIES = [
     "checked": "2026-11-05",
     "url": "https://artemperor.tw/resources/978",
     "anyMedium": true,
-    "nat": "any"
+    "nat": "any",
+    "photocur": true
   },
   {
     "id": "soulangh-air",
@@ -7156,46 +7318,6 @@ self.OPPORTUNITIES = [
       60
     ],
     "flexible": true
-  },
-  {
-    "id": "hk-photozine-award",
-    "title": "香港攝影書節 Photozine Award 2027",
-    "org": "香港攝影書節 Hong Kong Photobook Festival（光影作坊）",
-    "type": "photobook",
-    "for": [
-      "photo"
-    ],
-    "region": "ea",
-    "country": "HK",
-    "place": "香港",
-    "deadline": "2027-01-31",
-    "dueTime": "18:00",
-    "tz": "Asia/Hong_Kong",
-    "status": "open",
-    "fee": "free",
-    "feeNote": "免報名費，郵寄費自付",
-    "gives": [
-      "money",
-      "show"
-    ],
-    "offers": "分公開組與學生組，各選 10 件入圍、3 位得獎；首獎最高 HKD 3,000 補助參加國際攝影書節或自費出版；入圍作品於 2027 香港攝影書節展出",
-    "eligibility": "攝影師、藝術家、設計師等，不限國籍；主題「香港」；32 頁以內、2026/1/1 後完成、自費出版或未出版；學生組限全日制學生（團體需全員是學生）",
-    "twEligible": "yes",
-    "requirements": [
-      "線上報名表，附全部內頁 PDF 與封面圖",
-      "郵寄或親送 1 本實體 zine 與報名確認，信封註明 Hong Kong Photozine Award 2027",
-      "學生組上傳學生證或在學證明",
-      "入圍後 21 天內再寄 1 本",
-      "同一作品只能投 dummy 或 zine 其中一項"
-    ],
-    "prestige": 1,
-    "url": "https://hkphotobookfest.org/?page_id=2279",
-    "added": "2026-11-30",
-    "checked": "2026-12-26",
-    "results": "2027-04",
-    "delivery": "arrival",
-    "deadlineNote": "實體書與登記證明須在此時前送達，郵戳不算。入圍後 21 天內第二本也須送達。",
-    "amount": "首獎最高 HK$3,000"
   },
   {
     "id": "mmca-researcher",
@@ -8188,7 +8310,8 @@ self.OPPORTUNITIES = [
     "url": "https://www.fotografiaeuropea.it/fe2027-open-call/",
     "added": "2026-12-21",
     "checked": "2026-12-21",
-    "amount": "製作費 €3,000"
+    "amount": "製作費 €3,000",
+    "photocur": true
   },
   {
     "id": "fesk-book-award",
@@ -8228,7 +8351,8 @@ self.OPPORTUNITIES = [
     "periodTo": "2027-04-25",
     "url": "https://www.fotografiaeuropea.it/en/fesk-book-award/",
     "added": "2026-12-21",
-    "checked": "2026-12-21"
+    "checked": "2026-12-21",
+    "photocur": true
   },
   {
     "id": "george-town-festival",
@@ -9003,7 +9127,8 @@ self.OPPORTUNITIES = [
     "prestige": 2,
     "added": "2026-12-24",
     "checked": "2026-12-24",
-    "url": "https://www.indianphotofest.com/opencall"
+    "url": "https://www.indianphotofest.com/opencall",
+    "photocur": true
   },
   {
     "id": "next-art-tainan",
@@ -9202,7 +9327,8 @@ self.OPPORTUNITIES = [
       "photo",
       "curator"
     ],
-    "twNote": "官網沒寫國籍限制"
+    "twNote": "官網沒寫國籍限制",
+    "photocur": true
   },
   {
     "status": "open",
@@ -9501,6 +9627,117 @@ self.OPPORTUNITIES = [
     ],
     "anyMedium": true,
     "url": "https://l-air.or.jp/journal/2026/08/914/",
+    "added": "2026-12-27",
+    "checked": "2026-12-27"
+  },
+  {
+    "id": "institut-photo-lille",
+    "estNote": "年度補助；依第 8 屆 12/1 15:00（巴黎時間）截止推估，每屆主題不同",
+    "title": "Institut pour la photographie 攝影研究與創作補助",
+    "org": "Institut pour la photographie（里爾）",
+    "type": "grant",
+    "for": [
+      "photo",
+      "curator"
+    ],
+    "photocur": true,
+    "region": "eu",
+    "country": "FR",
+    "place": "里爾",
+    "deadline": "2027-12-01",
+    "status": "estimated",
+    "fee": "unknown",
+    "feeNote": "官網沒提到",
+    "gives": [
+      "money"
+    ],
+    "amount": "€15,000",
+    "offers": "依第 8 屆：選 4 案，每案 €15,000，執行期一年，可以和其他補助併用；只能用在計畫上，不能當生活費",
+    "eligibility": "依第 8 屆：大學或獨立研究者、策展人、藝評、攝影師、藝術家，個人或團體；要能用英文或法文溝通，計畫須回應當屆主題。官網沒寫國籍限制",
+    "twEligible": "check",
+    "twNote": "官網沒寫國籍限制，投件前先寫信確認。可以在法國以外做田野，但主辦偏好用到當地資源",
+    "requirements": [
+      "依第 8 屆：回應當屆主題的計畫",
+      "藝術、研究或出版領域專業人士的推薦信",
+      "作品集圖像，用計畫會用到的",
+      "預定時程；不用列明細預算"
+    ],
+    "prestige": 2,
+    "url": "https://institut-photo.com/en/soutien-recherche-creation/2020",
+    "briefUrl": "https://institut-photo.com/sites/default/files/2026-07/Institut_8_theme_FR_v1.pdf",
+    "added": "2026-12-27",
+    "checked": "2026-12-27"
+  },
+  {
+    "id": "image-centre-fellowship",
+    "estNote": "年度研究金；依 2027 年度 2026/10/18 截止推估。前一年是 3 月截止，下屆日期可能再變",
+    "title": "The Image Centre 攝影研究金（多倫多）",
+    "org": "The Image Centre, Toronto Metropolitan University",
+    "type": "grant",
+    "for": [
+      "photo",
+      "curator"
+    ],
+    "photocur": true,
+    "region": "global",
+    "country": "CA",
+    "place": "多倫多",
+    "deadline": "2027-10-18",
+    "status": "estimated",
+    "fee": "unknown",
+    "feeNote": "官網沒提到",
+    "gives": [
+      "money"
+    ],
+    "amount": "CA$4,000 起",
+    "offers": "依 2027 年度：到館研究攝影典藏。Howard Tanenbaum（藝術研究，獨立藝術家可投）與 Elaine Ling（碩士）CA$4,000、1 到 4 週；Penny Rubinoff（碩士）CA$5,000、2 到 6 週；Nadir Mohamed（博士）CA$10,000、1 到 3 個月",
+    "eligibility": "依 2027 年度：做攝影史或影像研究的研究者與藝術家，各項學歷要求不同。Howard Tanenbaum 不限學歷，有相關經驗的獨立藝術家可投。博士組寫明國際申請者可投，其他組沒寫國籍限制",
+    "twEligible": "check",
+    "twNote": "只有博士組寫明國際申請者可投，其他組先寫信確認",
+    "requirements": [
+      "依 2027 年度：計畫書約 1,000 英文字",
+      "簡歷",
+      "寫作範例 20 頁以內；Howard Tanenbaum 可改交 10 張以內作品集或 10 分鐘以內影片",
+      "推薦信一封，由推薦人直接 email",
+      "email 寄件，檔名與主旨依官網規定"
+    ],
+    "prestige": 2,
+    "url": "https://theimagecentre.ca/fellowship",
+    "added": "2026-12-27",
+    "checked": "2026-12-27"
+  },
+  {
+    "id": "muryow-curation",
+    "estNote": "年度公募；依 2027 年度 2026/10/30 必達推估",
+    "title": "ギャラリー無量 策展公募",
+    "org": "ギャラリー無量",
+    "type": "venue",
+    "for": [
+      "curator"
+    ],
+    "region": "ea",
+    "country": "JP",
+    "place": "日本",
+    "deadline": "2027-10-30",
+    "status": "estimated",
+    "fee": "free",
+    "gives": [
+      "money",
+      "show"
+    ],
+    "amount": "展覽費 ¥40 萬",
+    "offers": "依 2027 年度：選 1 案，展覽經費 ¥400,000（含稅），免費使用展場，評審給建議，協助布展、宣傳並安排看顧人員，藝術家可駐留約 7 天",
+    "eligibility": "依 2027 年度：國籍、年齡、資格、經驗、個人或團體都不限，展出作品類型不限；開會與討論全程用日文",
+    "twEligible": "yes",
+    "requirements": [
+      "依 2027 年度：報名表（官網下載）",
+      "企畫書 A4 四頁以內：展覽主旨、預定參展者與作品、參展者資料、相關活動",
+      "預算書（官網下載）",
+      "用可追蹤的方式寄送，每人限一案"
+    ],
+    "delivery": "arrival",
+    "prestige": 1,
+    "url": "https://www.gallery-muryow.com/curation2027",
     "added": "2026-12-27",
     "checked": "2026-12-27"
   }

@@ -40,7 +40,7 @@
       try{
         const u=new URL(w.url);
         if(!name||u.protocol!=="https:"||u.username||u.port||!u.hostname.includes(".")||/^[\d.]+$|\.(?:local|localhost|internal)$/.test(u.hostname))return [];
-        return [{id:"w:"+name.toLowerCase(),name,url:u.href,kind:"org",region:"global",mine:true,monitorPage:true,scanMethod:"official",tags:["photo","curator","photobook","residency"]}];
+        return [{id:"w:"+name.toLowerCase(),name,url:u.href,kind:"org",region:"global",mine:true,monitorPage:true,scanMethod:"official",tags:["photo","photocur","curator","photobook","residency"]}];
       }catch{return [];}
     });
   }

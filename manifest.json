@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "徵件雷達 Open Call Radar",
   "short_name": "徵件雷達",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "攝影、策展、攝影書與駐村的徵件整理，台灣與亞洲為主，有截止提醒與補助資訊。",
   "permissions": [
     "alarms",

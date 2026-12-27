@@ -3,6 +3,10 @@
   const queries=[
     "\"攝影\" \"駐村\" \"徵選\" -名單 -結果",
     "\"攝影書\" \"徵件\" -得獎",
+    "\"攝影\" \"策展人\" \"徵件\" -結果",
+    "\"写真\" \"キュレーター\" \"公募\"",
+    "\"photography\" \"curators\" \"open call\" exhibition proposal",
+    "\"photography\" \"curatorial\" fellowship OR grant",
     "\"写真\" \"滞在制作\" \"公募\"",
     "\"写真集\" \"募集\" \"出版\"",
     "\"사진\" \"레지던시\" \"국제\" \"모집\"",

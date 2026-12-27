@@ -3,7 +3,10 @@ const TYPE = { residency: "駐村", opencall: "徵件展覽", venue: "空間徵�
 const GIVES = [["money", "經費"], ["stay", "住宿"], ["travel", "旅費"], ["studio", "工作室"], ["show", "展出"], ["publish", "出版"]];
 const USES = { create: "創作", exhibit: "展覽", travel: "出國交流", residency: "駐村", research: "研究", publish: "出版", curate: "策展", study: "進修", living: "生活費" };
 const SRC = [["all", "全部"], ["TW", "台灣"], ["NL", "荷蘭"], ["EU", "歐盟"]];
-const FOR = { photo: "攝影", curator: "策展" };
+const FOR = { photo: "攝影", photocur: "攝影策展", curator: "策展" };
+// 攝影策展：策展人或研究者能投，而且內容是攝影或影像
+const forTags = o => [...(o.photocur ? ["photocur"] : []), ...o.for];
+const inMode = (o, m) => m === "all" || forTags(o).includes(m);
 const WEEK = "日一二三四五六";
 const COUNTRY = {
   AE:["🇦🇪","阿聯酋"],ZA:["🇿🇦","南非"],NG:["🇳🇬","奈及利亞"],CL:["🇨🇱","智利"],UY:["🇺🇾","烏拉圭"],AU:["🇦🇺","澳洲"],NZ:["🇳🇿","紐西蘭"],CA:["🇨🇦","加拿大"],
@@ -21,7 +24,13 @@ const COUNTRY = {
 const STATUS = [["consider", "考慮中"], ["prepare", "準備中"], ["submitted", "已投件"], ["done", "已有結果"]];
 const RESULT = [["", "結果未定"], ["selected", "入選"], ["shortlist", "入圍・候補"], ["rejected", "未入選"], ["skipped", "最後沒投"]];
 
-const CUR = { EUR: "€", USD: "$", JPY: "¥", TWD: "NT$", GBP: "£", HKD: "HK$" };
+const CUR = { TWD: "NT$", EUR: "€", USD: "US$", JPY: "¥", GBP: "£", HKD: "HK$", KRW: "₩", CNY: "RMB ", SGD: "S$", CHF: "CHF ", CAD: "CA$", SEK: "SEK " };
+// 金額一律用主辦單位的幣別，不換算
+const money = (n, c) => `${CUR[c] || c + " "}${Number(n).toLocaleString("en-US")}`;
+const HOME_CUR = { TW: "TWD", JP: "JPY", HK: "HKD", KR: "KRW", CN: "CNY", SG: "SGD", GB: "GBP", US: "USD", CH: "CHF", CA: "CAD", SE: "SEK" };
+const itemCur = o => o?.costCurrency || o?.feeCurrency || o?.amountCurrency || HOME_CUR[o?.country] || (["NL", "DE", "FR", "IT", "ES", "PT", "IE", "BE", "AT", "GR", "FI", "SI", "CY", "EU", "BG"].includes(o?.country) ? "EUR" : "TWD");
+// 2.0 以前填的金額都是台幣
+const curOf = (t, k, o) => t[k + "Cur"] || (t[k] != null ? "TWD" : itemCur(o));
 const TZNAME = {
   UTC: "世界標準時間",
   "Asia/Taipei": "台灣時間", "Asia/Tokyo": "日本時間", "Asia/Seoul": "韓國時間", "Asia/Hong_Kong": "香港時間",
@@ -37,11 +46,10 @@ const ID_MIGRATE = {
   "boutographies-2027": "boutographies", "klpa-2026": "klpa", "fotofestiwal-2027": "fotofestiwal",
   "arles-curatorial-2027": "arles-curatorial", "vital-impacts-2027": "vital-impacts",
   "arles-discovery-2027": "arles-discovery", "kgplus-2027": "kgplus", "a4-residency-2027": "a4-residency",
-  "wpp-2027": "wpp", "langhua-2028": "langhua"
+  "wpp-2027": "wpp", "langhua-2028": "langhua", "hk-photozine-award": "hk-photobook-dummy"
 };
 
 const data = self.OPPORTUNITIES || [];
-const FX = self.FX || { TWD: 1 };
 const countryOf = o => COUNTRY[o.country] || ["🏳️", o.country || ""];
 const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const wide = matchMedia("(min-width: 1100px)");
@@ -78,7 +86,7 @@ const state = {
 };
 const P = () => state.me;
 const VIEWS = ["list", "track", "week", "cal", "fund", "picter", "org", "review", "me"];
-const MODES = [["all", "全部"], ["photo", "攝影"], ["curator", "策展"]];
+const MODES = [["all", "全部"], ["photo", "攝影"], ["photocur", "攝影策展"], ["curator", "策展"]];
 
 const store = {
   async get(key) {
@@ -160,25 +168,18 @@ function dueText(o, plain = false) {
 }
 
 // 費用
-function feeTWD(o) {
-  if (o.fee !== "paid" || o.feeAmount == null || !FX[o.feeCurrency]) return null;
-  return Math.round(o.feeAmount * FX[o.feeCurrency]);
-}
+const hasFee = o => o.fee === "paid" && o.feeAmount != null && !!o.feeCurrency;
+const feeMoney = o => money(o.feeAmount, o.feeCurrency);
 function feeShort(o) {
   if (o.fee === "free") return `<span class="free">免費</span>`;
-  const t = feeTWD(o);
-  if (t != null) return `NT$${fmtNum(t)}`;
+  if (hasFee(o)) return feeMoney(o);
   if (o.fee === "paid") return `收費`;
   return /^(簡章|官網)沒提到/.test(o.feeNote || "") ? `<span class="muted" title="${esc(o.feeNote)}">沒提到</span>` : `<span class="muted">見官網</span>`;
 }
 function feeTag(o) {
   if (o.fee === "free") return `<span class="tag free">${esc(o.feeNote || "免報名費")}</span>`;
   if (o.fee === "unknown") return `<span class="tag">費用見官網</span>`;
-  const twd = feeTWD(o);
-  if (twd != null) {
-    const orig = o.feeCurrency === "TWD" ? "" : `（${CUR[o.feeCurrency] || o.feeCurrency}${fmtNum(o.feeAmount)}）`;
-    return `<span class="tag fee" title="${esc(o.feeNote || "")}">報名費 約 NT$${fmtNum(twd)}${orig}</span>`;
-  }
+  if (hasFee(o)) return `<span class="tag fee" title="${esc(o.feeNote || "")}">報名費 ${feeMoney(o)}</span>`;
   return `<span class="tag fee">報名費：${esc(o.feeNote || "見官網")}</span>`;
 }
 // 資格：只寫簡章的限制，不猜看的人符不符合
@@ -247,7 +248,7 @@ function mustKnow(o) {
   const ag = ageRule(o);
   if (ag) out.push(ag);
   out.push(...mkRules(o));
-  if (o.fee === "paid") { const t = feeTWD(o); out.push(["warn", t != null ? `要付費約 NT$${fmtNum(t)}` : "要付報名費"]); }
+  if (o.fee === "paid") out.push(["warn", hasFee(o) ? `要付費 ${feeMoney(o)}` : "要付報名費"]);
   if (o.selfFunded) out.push(["warn", "自費駐村"]);
   if (!o.isFund) out.push(...timingNotes(o));
   if (isStale(o)) out.push(["info", "超過 30 天沒核對"]);
@@ -288,7 +289,7 @@ const givesHtml = o => (o.gives || []).length
 function matches(o, { ignoreHidden = false, f = state.filters } = {}) {
   if (!ignoreHidden && isHidden(o)) return false;
   if (f.type !== "all" && o.type !== f.type) return false;
-  if (f.for !== "all" && !o.for.includes(f.for)) return false;
+  if (!inMode(o, f.for)) return false;
   if (f.region === "asia" && !ASIA.includes(o.region)) return false;
   if (!["all", "asia"].includes(f.region) && o.region !== f.region) return false;
   if (f.onlyStar && o.prestige < 3) return false;
@@ -299,7 +300,7 @@ function matches(o, { ignoreHidden = false, f = state.filters } = {}) {
   if (f.hideAny && o.anyMedium) return false;
   if (f.onlyTop && !isTop(o)) return false;
   if (state.q) {
-    const hay = [o.title, o.org, countryOf(o)[1], o.place, o.offers, o.eligibility, o.twNote, TYPE[o.type], ...(o.requirements || [])]
+    const hay = [o.title, o.org, countryOf(o)[1], o.place, o.offers, o.eligibility, o.twNote, TYPE[o.type], ...forTags(o).map(x => FOR[x]), ...(o.requirements || [])]
       .join(" ").toLowerCase();
     if (!state.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
   }
@@ -370,13 +371,11 @@ function feeText(o) {
   const parts = [];
   if (o.fee === "free") parts.push(esc(o.feeNote || "免報名費"));
   else if (o.fee === "paid") {
-    const t = feeTWD(o);
-    parts.push(t != null ? `報名費約 NT$${fmtNum(t)}${o.feeCurrency === "TWD" ? "" : `（${CUR[o.feeCurrency] || o.feeCurrency}${fmtNum(o.feeAmount)}）`}` : "要付報名費");
+    parts.push(hasFee(o) ? `報名費 ${feeMoney(o)}` : "要付報名費");
     if (o.feeNote) parts.push(esc(o.feeNote));
   } else parts.push(esc(o.feeNote || "簡章沒寫，見官網"));
   if (o.selfFunded) {
-    const twd = FX[o.costCurrency] ? Math.round(o.costAmount * FX[o.costCurrency]) : null;
-    parts.push(`自費駐村${twd != null ? `，每月約 NT$${fmtNum(twd)} 起` : ""}${o.costNote ? `（${esc(o.costNote)}）` : ""}`);
+    parts.push(`自費${o.type === "residency" ? "駐村" : ""}，${money(o.costAmount, o.costCurrency)} 起${o.costNote ? `（${esc(o.costNote)}）` : ""}`);
   }
   return parts.join("；");
 }
@@ -440,7 +439,7 @@ function pane(o) {
       <p class="pn-org">${esc(o.org)}</p>
       <div class="kinds">
         <span class="type">${TYPE[o.type] || o.type}</span>
-        ${o.for.map(x => `<span class="tag for-${x}">${FOR[x]}</span>`).join("")}
+        ${forTags(o).map(x => `<span class="tag for-${x}">${FOR[x]}</span>`).join("")}
         ${o.anyMedium ? `<span class="tag any" title="徵件不限媒材，攝影可以投，但不是攝影專門的徵件">不限媒材</span>` : ""}
         ${o.prestige >= 3 ? `<span class="badge-star">★ 國際知名</span>` : ""}
         ${isNew(o) ? `<span class="badge-new">新</span>` : ""}
@@ -504,7 +503,7 @@ function card(o, opts = {}) {
       <div class="meta"><span>${esc(o.org)}</span><span>${esc(o.place)}</span></div>
       <div class="kinds">
         <span class="type">${TYPE[o.type] || o.type}</span>
-        ${o.for.map(x => `<span class="tag for-${x}">${FOR[x]}</span>`).join("")}
+        ${forTags(o).map(x => `<span class="tag for-${x}">${FOR[x]}</span>`).join("")}
         ${o.anyMedium ? `<span class="tag any" title="徵件不限媒材，攝影可以投，但不是攝影專門的徵件">不限媒材</span>` : ""}
         ${topTag(o)}
         ${result ? `<span class="tag mine">紀錄：${result}</span>` : ""}
@@ -546,10 +545,6 @@ function fundWhen(f) {
   if (f.status === "rolling") return { cls: "roll", num: "隨時", unit: "", date: "可申請" };
   return daysInfo(f);
 }
-function amountTWD(f) {
-  if (f.amountMax == null || !FX[f.amountCurrency]) return null;
-  return Math.round(f.amountMax * FX[f.amountCurrency]);
-}
 function fundEligTags(f) {
   const tags = fundElig(f).map(([c, l]) => `<span class="elig-tag e-${c}" title="${esc(f.twNote || "")}">${l}</span>`);
   if (state.showTw && (f.twEligible || "yes") === "yes") tags.unshift(`<span class="elig-tag e-ok">🇹🇼 台灣籍可申請</span>`);
@@ -572,7 +567,7 @@ function roundsHtml(f) {
   return `<div class="rounds"><span class="rl">接下來各期截止</span>${up.map(r => `<span class="rd${r.est ? " est" : ""}">${fmtShort(r.deadline)}${r.est ? " 推估" : ""}</span>`).join("")}</div>`;
 }
 function fundPane(f) {
-  const di = fundWhen(f), [flag, cname] = countryOf(f), twd = amountTWD(f), p = prepInfo(f);
+  const di = fundWhen(f), [flag, cname] = countryOf(f), p = prepInfo(f);
   const pairs = f.pairs ? pairedOpps(f).sort((a, b) => isLive(b) - isLive(a) || (a.deadline || "9999").localeCompare(b.deadline || "9999")) : [];
   const sec = (t, h) => h ? `<section class="pn-sec"><h4>${t}</h4><div>${h}</div></section>` : "";
   const mk = mustKnow(f).filter(m => m[1] !== "超過 30 天沒核對");
@@ -603,7 +598,7 @@ function fundPane(f) {
         </div></details>
       </div>
       ${f.estNote && f.status === "estimated" ? `<p class="pn-est">還沒公告。${esc(f.estNote)}</p>` : ""}
-      ${sec("金額", `<p><b>${esc(f.amount)}</b></p>${twd && f.amountCurrency !== "TWD" ? `<p>上限約 NT$${fmtNum(twd)}</p>` : ""}<p>${esc(f.offers)}</p>`)}
+      ${sec("金額", `<p><b>${esc(f.amount)}</b></p><p>${esc(f.offers)}</p>`)}
       ${sec("要注意", mk.length ? `<ul class="mk">${mk.map(([lv, t]) => `<li class="mk-${lv}">${esc(t)}</li>`).join("")}</ul>` : "")}
       ${sec("時間", `<p>${fundWindow(f)}</p>${f.roundNote ? `<p>${esc(f.roundNote)}</p>` : ""}${roundsHtml(f)}${p ? `<p>${p.due ? "依要交的資料估計，現在就該開始準備" : `建議 ${fmtD(p.start)} 前開始準備`}</p>` : ""}`)}
       ${sec("資格", `<p>${esc(f.eligibility)}</p>${f.twNote ? `<p class="twnote">${esc(f.twNote)}</p>` : ""}`)}
@@ -626,7 +621,7 @@ function fundRow(f) {
   </div>`;
 }
 const drawRow = o => o.isFund ? fundRow(o) : row(o);
-const modeOk = o => { const m = state.filters.for; return m === "all" || o.for.includes(m); };
+const modeOk = o => { const m = state.filters.for; return m === "photocur" ? o.for.includes("curator") : inMode(o, m); };
 const canNow = f => (f.twEligible || "yes") === "yes";
 function fundList() {
   const ff = state.fundF;
@@ -900,26 +895,34 @@ function renderTrack() {
   }
   el.innerHTML = html;
 }
+// 各幣別分開加總，不換算
 function budget() {
-  const tracked = P().tracked;
-  let fee = 0, counted = 0, unknown = 0, cost = 0, grant = 0;
-  for (const [id, t] of Object.entries(tracked)) {
+  const fee = {}, cost = {}, grant = {};
+  let unknown = 0;
+  const add = (m, c, v) => { m[c] = (m[c] || 0) + v; };
+  for (const [id, t] of Object.entries(P().tracked)) {
     const o = byId[id];
-    if (o?.isFund) { if (t.grant > 0) grant += t.grant; continue; }
+    if (o?.isFund) { if (t.grant > 0) add(grant, curOf(t, "grant", o), t.grant); continue; }
     if (["rejected", "skipped"].includes(t.result)) continue;
-    if (t.cost > 0) cost += t.cost;
+    if (t.cost > 0) add(cost, curOf(t, "cost", o), t.cost);
     if (!o || t.status === "done") continue;
-    if (o.fee === "paid") { const v = feeTWD(o); if (v != null) { fee += v; counted++; } else unknown++; }
-    else if (o.fee === "unknown") unknown++;
+    if (hasFee(o)) add(fee, o.feeCurrency, o.feeAmount);
+    else if (o.fee === "paid" || o.fee === "unknown") unknown++;
   }
-  return { fee, counted, unknown, cost, grant, gap: fee + cost - grant };
+  return { fee, cost, grant, unknown };
 }
 function budgetHtml() {
-  const b = budget();
-  return `預估花費 <b>NT$${fmtNum(b.fee + b.cost)}</b>（報名費 ${fmtNum(b.fee)}${b.unknown ? `，另 ${b.unknown} 件費用未知` : ""}；旅費與生活等 ${fmtNum(b.cost)}）
-    · 已核定補助 <b class="ok">NT$${fmtNum(b.grant)}</b> · ${b.fee + b.cost === 0 ? `<span class="muted">還沒填花費</span>` : b.gap > 0 ? `還差 <b class="gap">NT$${fmtNum(b.gap)}</b>` : `<b class="ok">補助已足夠</b>`}
-    <span class="fxnote">在下面每張卡填「預估自付花費」，補助核定後在補助卡填「已核定補助」。匯率 ${self.FX_DATE || ""}：€1 ≈ NT$${FX.EUR}、$1 ≈ NT$${FX.USD}、¥1 ≈ NT$${FX.JPY}</span>`;
+  const b = budget(), list = m => Object.entries(m).map(([c, v]) => money(v, c)).join("＋");
+  const spend = {};
+  for (const m of [b.fee, b.cost]) for (const [c, v] of Object.entries(m)) spend[c] = (spend[c] || 0) + v;
+  const curs = [...new Set([...Object.keys(spend), ...Object.keys(b.grant)])], c = curs[0];
+  // 只有一種幣別時才算得出還差多少
+  const gap = curs.length === 1 && b.grant[c] ? (spend[c] || 0) - b.grant[c] : null;
+  return `報名費 <b>${list(b.fee) || "0"}</b>${b.unknown ? `（另 ${b.unknown} 件費用未知）` : ""} · 旅費與生活等 <b>${list(b.cost) || `<span class="muted">還沒填</span>`}</b>
+    · 已核定補助 <b class="ok">${list(b.grant) || "0"}</b>${gap == null ? "" : gap > 0 ? ` · 還差 <b class="gap">${money(gap, c)}</b>` : ` · <b class="ok">補助已足夠</b>`}
+    <span class="fxnote">在下面每張卡填金額並選幣別。各幣別分開加總，不換算。</span>`;
 }
+const curSelect = (id, t, k, o) => `<select data-cur="${k}" data-id="${id}" aria-label="幣別">${Object.keys(CUR).map(c => `<option value="${c}"${curOf(t, k, o) === c ? " selected" : ""}>${CUR[c].trim()}</option>`).join("")}</select>`;
 function trackCard(id, t, o) {
   const src = o || { ...t.snap, region: t.snap?.region || "global", requirements: [], for: [] };
   const reqs = (o && o.requirements) || [];
@@ -944,8 +947,8 @@ function trackCard(id, t, o) {
       ${o && dueText(o) ? `<div class="due">截止 ${dueText(o)}</div>` : ""}
       ${reqs.length ? `<div class="progress"><span style="width:${Math.round(n / reqs.length * 100)}%"></span></div><div class="meta">已準備 ${n} / ${reqs.length}</div>` : ""}
       ${reqs.length ? `<ul class="check">${reqs.map(r => `<li><label><input type="checkbox" data-check="${id}" value="${esc(r)}"${done.has(r) ? " checked" : ""}> <span>${esc(r)}</span></label></li>`).join("")}</ul>` : `<p class="req-missing">${esc((o && o.reqNote) || "需求清單見官網")}</p>`}
-      ${o && !o.isFund ? `<label class="money">預估自付花費 NT$ <input type="number" min="0" step="1000" data-cost="${id}" value="${t.cost ?? ""}" placeholder="${o.selfFunded && FX[o.costCurrency] ? `駐村每月約 ${fmtNum(Math.round(o.costAmount * FX[o.costCurrency]))} 起` : "機票、住宿、製作"}"></label>` : ""}
-      ${o && o.isFund ? `<label class="money">已核定補助 NT$ <input type="number" min="0" step="1000" data-grant="${id}" value="${t.grant ?? ""}" placeholder="核定後填入"></label>` : ""}
+      ${o && !o.isFund ? `<label class="money">預估自付花費 ${curSelect(id, t, "cost", o)}<input type="number" min="0" step="1000" data-cost="${id}" value="${t.cost ?? ""}" placeholder="${o.selfFunded ? `官網寫 ${money(o.costAmount, o.costCurrency)} 起` : "機票、住宿、製作"}"></label>` : ""}
+      ${o && o.isFund ? `<label class="money">已核定補助 ${curSelect(id, t, "grant", o)}<input type="number" min="0" step="1000" data-grant="${id}" value="${t.grant ?? ""}" placeholder="核定後填入"></label>` : ""}
       ${showResult ? `<div class="record"><select data-result="${id}">${resultOpts}</select>
         <textarea data-note="${id}" rows="2" placeholder="評審回饋、投了哪組作品、下次要改的地方">${esc(t.note || "")}</textarea></div>` : ""}
     </div>
@@ -1032,7 +1035,7 @@ async function importFullBackup(file) {
 // ───── 來源掃描與候選去重 ─────
 const FEED_RE = /^https:\/\/www\.google\.(?:com|com\.tw|co\.jp|nl|com\.hk|co\.uk|fr|de)\/alerts\/feeds\//;
 const alertURL=url=>url.replace(/^https:\/\/www\.google\.[a-z.]+\//,"https://www.google.com/");
-const feedSources = () => state.feeds.map(f => ({ id: f.id, name: f.name, url: alertURL(f.url), region: "global", kind: "hub", scanMethod: "rss", tags: ["photo", "curator", "photobook", "residency"], custom: true }));
+const feedSources = () => state.feeds.map(f => ({ id: f.id, name: f.name, url: alertURL(f.url), region: "global", kind: "hub", scanMethod: "rss", tags: ["photo", "photocur", "curator", "photobook", "residency"], custom: true }));
 const allSources = () => [...SOURCES, ...feedSources(), ...Orgs.sources()];
 const sourceName = id => allSources().find(x => x.id === id)?.name || "手動新增";
 const scanBad = id => ["blocked", "error", "partial"].includes(state.sourceStats[id]?.status);
@@ -1084,7 +1087,7 @@ async function startSourceScan(scope = "all") {
 }
 
 // ───── 待查核收件匣：先存線索，經官方查證後才手動入正式資料庫 ─────
-const INBOX_CATEGORIES = [["photo", "攝影"], ["curator", "策展"], ["photobook", "攝影書"], ["residency", "駐村"]];
+const INBOX_CATEGORIES = [["photo", "攝影"], ["photocur", "攝影策展"], ["curator", "策展"], ["photobook", "攝影書"], ["residency", "駐村"]];
 const HANDOFF_MAX = 40;
 const INBOX_STATUS = { pending: "待查核", verified: "已完成查核", excluded: "已排除" };
 function inboxSave() { store.set("radarInbox", state.inbox); }
@@ -1226,6 +1229,7 @@ function sourcesHtml() {
       <div class="rv-act">
         <button class="btn" type="button" data-source-scan="all" ${state.scanning ? "disabled" : ""}>${state.scanning ? "掃描中…" : `掃描來源（${allScannable}）`}</button>
         <button class="btn ghost" type="button" data-source-scan="photo" ${state.scanning ? "disabled" : ""}>只掃攝影</button>
+        <button class="btn ghost" type="button" data-source-scan="photocur" ${state.scanning ? "disabled" : ""}>只掃攝影策展</button>
         <button class="btn ghost" type="button" data-source-scan="curator" ${state.scanning ? "disabled" : ""}>只掃策展</button>
         <button class="btn ghost" type="button" data-source-scan="residency" ${state.scanning ? "disabled" : ""}>只掃駐村</button>
         ${neverN && neverN < allScannable ? `<button class="btn ghost" type="button" data-source-scan="never" ${state.scanning ? "disabled" : ""}>只掃還沒掃過的（${neverN}）</button>` : ""}
@@ -1235,7 +1239,7 @@ function sourcesHtml() {
     <p class="scan-progress" id="scanProgress">${state.scanning ? `<span id="scanText">正在讀取來源…</span> <button class="link" type="button" data-scan-stop>停止</button>` : state.autoScanEnabled ? `自動掃描已開啟，依來源每 6 到 72 小時讀一次 <button class="link" type="button" data-source-auto="off">關閉</button>` : "第一次掃描會請你授權讀取這些網站，之後依來源每 6 到 72 小時自動讀一次，只在 Chrome 開著時執行。"}</p>
     ${tiers}
     <details class="how feeds"${state.feeds.length ? " open" : ""}><summary>Google 快訊（${state.feeds.length}）</summary>
-      <p class="hint">用來找清單以外的網站。到 <a href="https://www.google.com/alerts" target="_blank" rel="noopener">google.com/alerts</a> 建立快訊，在「顯示選項」把「傳送至」改成「RSS 動態消息」，建立後對 RSS 圖示按右鍵複製連結，貼到這裡。建議的關鍵字：攝影 徵件、策展 徵選、藝術家 駐村 徵件、photography open call Asia。</p>
+      <p class="hint">用來找清單以外的網站。到 <a href="https://www.google.com/alerts" target="_blank" rel="noopener">google.com/alerts</a> 建立快訊，在「顯示選項」把「傳送至」改成「RSS 動態消息」，建立後對 RSS 圖示按右鍵複製連結，貼到這裡。建議的關鍵字：攝影 徵件、攝影 策展人 徵件、策展 徵選、藝術家 駐村 徵件、photography open call Asia。</p>
       ${state.feeds.map(f => `<div class="feed-row"><span>${esc(f.name)}</span><button class="link" type="button" data-feed-remove="${esc(f.id)}">移除</button></div>`).join("")}
       <form id="feedForm" class="feed-form"><input name="name" required maxlength="40" placeholder="關鍵字，例如：攝影 徵件"><input name="url" type="url" required placeholder="https://www.google.com/alerts/feeds/…"><button class="btn ghost" type="submit">加入</button></form>
     </details>
@@ -1261,7 +1265,7 @@ function shareText(ids) {
       `提供：${o.offers}`,
       `資格：${o.eligibility}${o.twNote ? `（${o.twNote}）` : ""}`,
       o.requirements?.length ? `要準備：\n${o.requirements.map(r => `・${r}`).join("\n")}` : `要準備：${o.reqNote || "見官網"}`,
-      o.fee === "free" ? "報名費：免費" : feeTWD(o) != null ? `報名費：約 NT$${fmtNum(feeTWD(o))}` : "",
+      o.fee === "free" ? "報名費：免費" : hasFee(o) ? `報名費：${feeMoney(o)}` : "",
       `連結：${o.url}`
     ].filter(Boolean);
     return lines.join("\n");
@@ -1464,6 +1468,17 @@ function renderPicter() {
 }
 
 // ───── 整體 ─────
+// 工具列圖示的數字：看過清單就清掉，之後有新的項目進到 7 天內才再出現
+let badgeKey = null;
+function ackBadge(due) {
+  if (document.visibilityState !== "visible") return;
+  const ids = due.map(o => `${o.id}|${o.deadline}`), key = ids.join();
+  if (key === badgeKey) return;
+  badgeKey = key;
+  store.set("radarBadgeSeen", ids);
+  try { chrome.action.setBadgeText({ text: "" }); chrome.action.setTitle({ title: "徵件雷達" }); } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && badgeKey !== null) { badgeKey = null; render(); } });
 function render() {
   const t = startOfToday();
   const live = data.filter(isLive).filter(o => !isHidden(o));
@@ -1474,10 +1489,10 @@ function render() {
     `<span>${t.getMonth() + 1}/${t.getDate()}（${WEEK[t.getDay()]}）</span><span>收件中 <b>${live.length}</b></span><span class="u">7 天內截止 <b>${week}</b></span>` +
     (w.unseen.length ? `<span class="nw">沒看過的 <b>${w.unseen.length}</b></span>` : "") +
     (prepDue ? `<span class="pd">追蹤中該準備 <b>${prepDue}</b></span>` : "");
-  try { chrome.action.setBadgeText({ text: week ? String(week) : "" }); } catch (e) {}
+  ackBadge(live.filter(o => daysTo(o) <= 7));
 
   document.getElementById("mode").innerHTML = MODES.map(([k, l]) => {
-    const n = data.filter(o => isLive(o) && !isHidden(o) && (k === "all" || o.for.includes(k))).length;
+    const n = data.filter(o => isLive(o) && !isHidden(o) && inMode(o, k)).length;
     return `<button data-mode="${k}" aria-pressed="${state.filters.for === k}" class="${state.filters.for === k ? "on" : ""}">${l}<small>${n}</small></button>`;
   }).join("");
   document.getElementById("trackCount").textContent = Object.keys(P().tracked).length || "";
@@ -1521,7 +1536,7 @@ function render() {
   updateShareBar();
 
   document.getElementById("foot").innerHTML =
-    `資料更新到 ${self.DATA_UPDATED ? fmtFull(self.DATA_UPDATED) : "未知"}。剩餘天數依你電腦的日期算，截止時間換成你的時區（${esc(localTz)}）。台幣是約略換算。<br>` +
+    `資料更新到 ${self.DATA_UPDATED ? fmtFull(self.DATA_UPDATED) : "未知"}。剩餘天數依你電腦的日期算，截止時間換成你的時區（${esc(localTz)}）。金額用主辦單位的幣別，不換算。<br>` +
     `資格、費用、金額與截止時間以主辦單位官網為準。版本 ${esc(version())}，<a href="https://github.com/JOEMORI/opencall-radar/blob/main/CHANGELOG.md" target="_blank" rel="noopener">開發日誌</a>`;
 }
 
@@ -1826,6 +1841,7 @@ document.addEventListener("change", e => {
   if (el.id === "fundUse") { state.fundF.use = el.value; persist(); render(); return; }
   if (el.id === "fundMine") { state.fundF.mine = el.checked; persist(); render(); return; }
   if (d.sharesel) { el.checked ? state.shareSel.add(d.sharesel) : state.shareSel.delete(d.sharesel); updateShareBar(); return; }
+  if (d.cur) { P().tracked[d.id][d.cur + "Cur"] = el.value; persist(); document.getElementById("budget").innerHTML = budgetHtml(); return; }
   if (d.status) { P().tracked[d.status].status = el.value; persist(); render(); return; }
   if (d.result !== undefined && el.matches("select")) { P().tracked[d.result].result = el.value; persist(); render(); return; }
   if (d.check) {
@@ -1841,7 +1857,8 @@ document.addEventListener("input", e => {
   if (d.note) { P().tracked[d.note].note = e.target.value; persist(); }
   for (const k of ["cost", "grant"]) if (d[k] !== undefined && P().tracked[d[k]]) {
     const v = e.target.value === "" ? null : Math.max(0, Number(e.target.value) || 0);
-    P().tracked[d[k]][k] = v; persist();
+    const t = P().tracked[d[k]];
+    t[k + "Cur"] = curOf(t, k, byId[d[k]]); t[k] = v; persist();
     const b = document.getElementById("budget"); if (b) b.innerHTML = budgetHtml();
   }
 });
@@ -1883,7 +1900,7 @@ function tidyState() {
   const f = obj(state.filters);
   state.filters = Object.fromEntries(Object.entries(BLANK_FILTERS).map(([k, d]) => [k, typeof d === "boolean" ? f[k] === true : f[k]]));
   state.filters.type = pick(f.type, ["all", ...TYPE_ORDER], "all");
-  state.filters.for = pick(f.for, ["all", "photo", "curator"], "all");
+  state.filters.for = pick(f.for, ["all", "photo", "photocur", "curator"], "all");
   state.filters.region = pick(f.region, ["all", "tw", "asia", "eu", "global"], "all");
   state.view = pick(state.view, VIEWS, "list");
   state.sort = pick(state.sort, ["date", "fit"], "date");
@@ -1891,6 +1908,8 @@ function tidyState() {
   const ff = obj(state.fundF);
   state.fundF = { src: pick(ff.src, SRC.map(x => x[0]), "all"), use: pick(ff.use, ["all", ...Object.keys(USES)], "all"), mine: ff.mine === true };
   const me = state.me;
+  // 合併過的項目：追蹤紀錄接到新的 id
+  for (const [a, b] of Object.entries(ID_MIGRATE)) if (me.tracked?.[a]) { me.tracked[b] ||= me.tracked[a]; delete me.tracked[a]; }
   me.hidden = Array.isArray(me.hidden) ? me.hidden : [];
   me.tracked = Object.fromEntries(Object.entries(obj(me.tracked)).filter(([id, t]) => t && typeof t === "object" && (byId[id] || t.snap?.title)));
   for (const t of Object.values(me.tracked)) if (!Array.isArray(t.done)) t.done = [];

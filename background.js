@@ -13,14 +13,15 @@ async function loadData() {
 }
 
 // 圖示上的數字：7 天內截止的已公告項目
-function updateBadge(list, hidden = []) {
+// seen：打開頁面時看過的，不再算
+function updateBadge(list, hidden = [], seen = []) {
   const n = list.filter(o => {
-    if (o.status !== "open" || !o.deadline || hidden.includes(o.id)) return false;
+    if (o.status !== "open" || !o.deadline || hidden.includes(o.id) || seen.includes(`${o.id}|${o.deadline}`)) return false;
     return !isOver(o) && daysTo(o) <= 7;
   }).length;
   chrome.action.setBadgeText({ text: n ? String(n) : "" });
   chrome.action.setBadgeBackgroundColor({ color: "#C2412D" });
-  chrome.action.setTitle({ title: n ? `徵件雷達：${n} 件 7 天內截止` : "徵件雷達" });
+  chrome.action.setTitle({ title: n ? `徵件雷達：又有 ${n} 件剩不到 7 天，打開看過就會消失` : "徵件雷達" });
 }
 
 // 追蹤中的項目：該開始準備、截止前 3 天各通知一次
@@ -93,7 +94,7 @@ function urlPatternForSource(source) {
 // 使用者自己加的 RSS（Google 快訊），跟內建來源一起掃
 function customFeedSources(feeds) {
   return (Array.isArray(feeds) ? feeds : []).filter(f => f && f.id && /^https:\/\/www\.google\.[a-z.]+\/alerts\/feeds\//.test(f.url || ""))
-    .map(f => ({ id: f.id, name: f.name, url: f.url.replace(/^https:\/\/www\.google\.[a-z.]+\//,"https://www.google.com/"), region: "global", kind: "hub", cadence: "thu", scanMethod: "rss", tags: ["photo", "curator", "photobook", "residency"], custom: true }));
+    .map(f => ({ id: f.id, name: f.name, url: f.url.replace(/^https:\/\/www\.google\.[a-z.]+\//,"https://www.google.com/"), region: "global", kind: "hub", cadence: "thu", scanMethod: "rss", tags: ["photo", "photocur", "curator", "photobook", "residency"], custom: true }));
 }
 let runningScan;
 function runScheduledSourceScan(){
@@ -210,8 +211,8 @@ async function runTick() {
   if (up.reloading) return;
   const d = await loadData();
   d.funding=d.funding.map(currentRound);
-  const { radar, radarNotified = {} } = await chrome.storage.local.get(["radar", "radarNotified"]);
-  updateBadge(d.opportunities.filter(o => radar?.showTw !== false || o.nat !== "tw" || radar?.me?.tracked?.[o.id]), radar?.me?.hidden || []);
+  const { radar, radarNotified = {}, radarBadgeSeen } = await chrome.storage.local.get(["radar", "radarNotified", "radarBadgeSeen"]);
+  updateBadge(d.opportunities.filter(o => radar?.showTw !== false || o.nat !== "tw" || radar?.me?.tracked?.[o.id]), radar?.me?.hidden || [], Array.isArray(radarBadgeSeen) ? radarBadgeSeen : []);
   if (await checkReminders(radar, radarNotified, d)) await chrome.storage.local.set({ radarNotified });
   await checkNew(d, radar, up.told);
 }

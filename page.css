@@ -59,6 +59,7 @@
   }
   .tag.for-photo { background: #1d2a3a !important; color: #a9c1e4 !important; }
   .tag.for-curator { background: #2f2236 !important; color: #d5aee0 !important; }
+  .tag.for-photocur { background: #1b322c !important; color: #a5d6c6 !important; }
 }
 
 * { box-sizing: border-box; }
@@ -206,12 +207,12 @@ h2.grp {
 .r-when.roll b { color: var(--fund); font-size: 16px; }
 .r-main { flex: 1; min-width: 0; }
 .r-title { font-weight: 600; font-size: 15px; line-height: 1.4; margin-right: 6px; }
-.r-sub { display: flex; gap: 0 12px; font-size: 12.5px; color: var(--muted); min-width: 0; margin-top: 1px; }
+.r-sub { display: flex; overflow: hidden; gap: 0 12px; font-size: 12.5px; color: var(--muted); min-width: 0; margin-top: 1px; }
 .r-sub > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 0 auto; }
 .r-sub .top-tag { margin-right: 0; font-size: 11px; }
 .r-sub .r-place { flex: 0 1 auto; min-width: 3em; }
-.r-sub .r-mk { flex: 0 0 auto; max-width: 62%; color: var(--warn); }
-.r-gives { flex: none; width: 112px; display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 12.5px; }
+.r-sub .r-mk { flex: 0 1 auto; min-width: 5em; color: var(--warn); }
+.r-gives { flex: none; width: 124px; display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 12.5px; }
 .gv { color: var(--jade); }
 .gv-money { font-weight: 700; }
 .gv.none { color: var(--faint); }
@@ -352,6 +353,7 @@ h2.grp {
 .tag.mine { background: var(--track-bg); color: var(--track); font-weight: 600; }
 .tag.for-photo { background: #e2e9f3; color: #34507a; }
 .tag.for-curator { background: #efe5f1; color: #6a3a77; }
+.tag.for-photocur { background: #dcebe6; color: #245a4c; font-weight: 600; }
 .tag.for-research, .tag.for-any { background: var(--chip); color: var(--muted); }
 .type { font-size: 12px; color: var(--ink); border: 1px solid var(--line); padding: 0 8px; border-radius: 999px; background: var(--card); }
 .chk { color: var(--faint); font-size: 12px; margin-left: 2px; }
@@ -450,6 +452,7 @@ select.st { font-size: 13px; padding: 2px 6px; border-radius: 6px; background: v
   width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 6px 10px; font-size: 14px; resize: vertical;
 }
 .money { display: inline-flex; gap: 6px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.money select { font: inherit; color: var(--ink); padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); }
 .money input { width: 130px; font: inherit; color: var(--ink); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); }
 
 /* 設定 */
@@ -652,7 +655,7 @@ dialog::backdrop { background: rgba(10, 30, 26, .5); }
 .src-y small { margin-left: 6px; font-size: 12px; }
 .src-scan.s-bad { color: var(--new); }
 .src-scan.s-none, .src-scan.s-off { color: var(--faint); }
-@media (max-width: 1240px) and (min-width: 1100px) { .r-gives { width: 84px; } .split { grid-template-columns: minmax(0, 1fr) 420px; } }
+@media (max-width: 1240px) and (min-width: 1100px) { .r-gives { width: 104px; } .split { grid-template-columns: minmax(0, 1fr) 420px; } }
 @media (max-width: 720px) {
   .r-gives, .r-fee { display: none; }
   .src { grid-template-columns: minmax(0, 1fr) auto auto; }

@@ -23,7 +23,7 @@ const FEES = ["free", "paid", "unknown"];
 const ELIG = ["yes", "eu", "nl", "org", "check"];
 // 新增國家時，page.js 的 COUNTRY 也要加
 const COUNTRIES = ["BR", "TW","JP","KR","CN","HK","MO","MY","SG","KH","TH","ID","PH","VN","IN","NP","BD","LK",
-  "FR","DE","NL","PL","GB","IT","ES","BE","PT","AT","CH","SI","GR","CY","CZ","DK","SE","NO","FI","IE","BG","US","EU","WW"];
+  "FR","DE","NL","PL","GB","IT","ES","BE","PT","AT","CH","SI","GR","CY","CZ","DK","SE","NO","FI","IE","BG","CA","US","EU","WW"];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 if (!Array.isArray(list)) errs.push("OPPORTUNITIES 不是陣列");
@@ -68,6 +68,8 @@ for (const o of list || []) {
   if (o.periodFrom && o.periodTo && o.periodTo.slice(0, 7) < o.periodFrom.slice(0, 7)) errs.push(`${p} periodTo 早於 periodFrom`);
   if (o.opensEst && !/^\d{4}-\d{2}$/.test(o.opensEst)) errs.push(`${p} opensEst 要是 YYYY-MM`);
   if (!Array.isArray(o.gives) || o.gives.some(g => !["money", "stay", "travel", "studio", "show", "publish"].includes(g))) errs.push(`${p} gives 要是陣列，只能填 money / stay / travel / studio / show / publish，都沒有就填 []`);
+  if (o.photocur !== undefined && o.photocur !== true) errs.push(`${p} photocur 只填 true，不是就不要寫`);
+  if (o.photocur && !o.for.includes("curator")) errs.push(`${p} photocur 的 for 要有 curator`);
   if (o.anyMedium !== undefined && o.anyMedium !== true) errs.push(`${p} anyMedium 只填 true，不是就不要寫`);
   if (o.changed && !o.changeNote) errs.push(`${p} 有 changed 也要寫 changeNote`);
   if (o.selfFunded && (o.costAmount == null || !FX[o.costCurrency] || !o.costNote)) errs.push(`${p} 自費駐村需有 costAmount、costCurrency、costNote`);
@@ -162,8 +164,8 @@ for (const x of sources) {
   if (!["mon", "thu"].includes(x.cadence)) errs.push(`${p} cadence 只能是 mon 或 thu`);
   if (x.checked && !DATE.test(x.checked)) errs.push(`${p} checked 格式錯誤`);
   if (!/^https:\/\//.test(x.url || "") && x.id !== "user") errs.push(`${p} url 應為 HTTPS 完整網址`);
-  if (!Array.isArray(x.tags) || !x.tags.length || x.tags.some(t => !["photo", "curator", "photobook", "residency"].includes(t))) errs.push(`${p} tags 只允許 photo / curator / photobook / residency`);
-  if (x.defaultCategory && !["photo", "curator", "photobook", "residency"].includes(x.defaultCategory)) errs.push(`${p} defaultCategory 不合法`);
+  if (!Array.isArray(x.tags) || !x.tags.length || x.tags.some(t => !["photo", "curator", "photobook", "residency", "photocur"].includes(t))) errs.push(`${p} tags 只允許 photo / photocur / curator / photobook / residency`);
+  if (x.defaultCategory && !["photo", "curator", "photobook", "residency", "photocur"].includes(x.defaultCategory)) errs.push(`${p} defaultCategory 不合法`);
   if(x.watchUrl && new URL(x.watchUrl).origin!==new URL(x.url).origin)errs.push(`${p} 專案監看頁應與來源同網域`);
   if(x.home && new URL(x.home).protocol!=="https:")errs.push(`${p} 首頁必須使用 HTTPS`);
   if (x.scanMethod && !["directory", "official", "platform", "website", "rss", "api", "manual"].includes(x.scanMethod)) errs.push(`${p} scanMethod 不合法：${x.scanMethod}`);

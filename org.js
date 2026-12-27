@@ -3,7 +3,7 @@
 const Orgs = (() => {
   const R = self.RADAR_RESEARCH, A = self.RadarIntel;
   const f = { q: "", region: "all", kind: "all", star: false };
-  const KIND = [["all", "全部類型"], ["residency", "駐村"], ["photo", "攝影節與攝影機構"], ["photobook", "攝影書"], ["fund", "補助"], ["past", "有歷屆資料"]];
+  const KIND = [["all", "全部類型"], ["residency", "駐村"], ["photo", "攝影節與攝影機構"], ["photocur", "攝影策展"], ["photobook", "攝影書"], ["fund", "補助"], ["past", "有歷屆資料"]];
   const REGION = [["all", "全部地區"], ["tw", "台灣"], ["asia", "亞洲"], ["eu", "歐洲"], ["global", "全球"], ["mine", "自己加的"]];
   let sel = "", pins = {}, notes = {}, extra = { cycles: [], works: [] }, watch = [], timer = 0;
 
