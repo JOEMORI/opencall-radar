@@ -3836,6 +3836,116 @@ self.SOURCES = [
     "scanMethod": "official",
     "checked": "2026-12-27",
     "added": "2026-12-27"
+  },
+  {
+    "id": "gnews-tw-air",
+    "name": "Google 新聞：台灣駐村徵件",
+    "country": "TW",
+    "tier": "scan",
+    "url": "https://news.google.com/rss/search?q=(%22%E9%A7%90%E6%9D%91%22%20OR%20%22%E9%A7%90%E5%9C%B0%E5%89%B5%E4%BD%9C%22)%20(%22%E5%BE%B5%E4%BB%B6%22%20OR%20%22%E5%BE%B5%E9%81%B8%22%20OR%20%22%E5%BE%B5%E7%A8%BF%22)%20when%3A45d&gl=TW&hl=zh-Hant&ceid=TW%3Azh-Hant",
+    "region": "tw",
+    "kind": "hub",
+    "tags": [
+      "residency",
+      "photo",
+      "curator"
+    ],
+    "scanMethod": "rss",
+    "news": true,
+    "cadence": "thu",
+    "note": "只看近 45 天的報導",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "gnews-tw-curator",
+    "name": "Google 新聞：台灣策展與展演徵件",
+    "country": "TW",
+    "tier": "scan",
+    "url": "https://news.google.com/rss/search?q=(%22%E7%AD%96%E5%B1%95%22%20OR%20%22%E7%AD%96%E5%B1%95%E4%BA%BA%22%20OR%20%22%E5%B1%95%E6%BC%94%22)%20(%22%E5%BE%B5%E4%BB%B6%22%20OR%20%22%E5%BE%B5%E9%81%B8%22%20OR%20%22%E5%BE%B5%E7%A8%BF%22)%20when%3A45d&gl=TW&hl=zh-Hant&ceid=TW%3Azh-Hant",
+    "region": "tw",
+    "kind": "hub",
+    "tags": [
+      "curator",
+      "photocur",
+      "photo"
+    ],
+    "scanMethod": "rss",
+    "news": true,
+    "cadence": "thu",
+    "note": "只看近 45 天的報導",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "gnews-kr-air",
+    "name": "Google 新聞：韓國駐村公募",
+    "country": "KR",
+    "tier": "scan",
+    "url": "https://news.google.com/rss/search?q=(%22%EB%A0%88%EC%A7%80%EB%8D%98%EC%8B%9C%22%20OR%20%22%EC%9E%85%EC%A3%BC%EC%9E%91%EA%B0%80%22)%20(%22%EB%AA%A8%EC%A7%91%22%20OR%20%22%EA%B3%B5%EB%AA%A8%22)%20when%3A45d&gl=KR&hl=ko&ceid=KR%3Ako",
+    "region": "asia",
+    "kind": "hub",
+    "tags": [
+      "residency",
+      "photo",
+      "curator"
+    ],
+    "scanMethod": "rss",
+    "news": true,
+    "cadence": "thu",
+    "note": "只看近 45 天的報導；多半是韓國地方文化財團，要查收不收外籍",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "gnews-kr-book",
+    "name": "Google 新聞：韓國攝影書公募",
+    "country": "KR",
+    "tier": "scan",
+    "url": "https://news.google.com/rss/search?q=(%22%EC%82%AC%EC%A7%84%EC%A7%91%22%20OR%20%22%ED%8F%AC%ED%86%A0%EB%B6%81%22%20OR%20%22%EB%8D%94%EB%AF%B8%EB%B6%81%22)%20(%22%EB%AA%A8%EC%A7%91%22%20OR%20%22%EA%B3%B5%EB%AA%A8%22)%20when%3A45d&gl=KR&hl=ko&ceid=KR%3Ako",
+    "region": "asia",
+    "kind": "hub",
+    "tags": [
+      "photobook",
+      "photo"
+    ],
+    "scanMethod": "rss",
+    "news": true,
+    "cadence": "thu",
+    "note": "只看近 45 天的報導，要查收不收外籍",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "gnews-fr-photo",
+    "name": "Google 新聞：法文攝影徵件",
+    "country": "FR",
+    "tier": "scan",
+    "url": "https://news.google.com/rss/search?q=(%22photographie%22%20OR%20%22photographes%22)%20(%22appel%20%C3%A0%20candidatures%22%20OR%20%22appel%20%C3%A0%20projets%22%20OR%20%22appel%20%C3%A0%20participation%22)%20when%3A45d&gl=FR&hl=fr&ceid=FR%3Afr",
+    "region": "eu",
+    "kind": "hub",
+    "tags": [
+      "photo",
+      "residency"
+    ],
+    "scanMethod": "rss",
+    "news": true,
+    "cadence": "thu",
+    "note": "只看近 45 天的報導",
+    "added": "2026-12-27"
+  },
+  {
+    "id": "gnews-nl-photo",
+    "name": "Google 新聞：荷文攝影徵件",
+    "country": "NL",
+    "tier": "scan",
+    "url": "https://news.google.com/rss/search?q=(%22fotografie%22%20OR%20%22fotografen%22%20OR%20%22foto-opdracht%22)%20(%22open%20oproep%22%20OR%20%22open%20call%22)%20when%3A45d&gl=NL&hl=nl&ceid=NL%3Anl",
+    "region": "eu",
+    "kind": "hub",
+    "tags": [
+      "photo"
+    ],
+    "scanMethod": "rss",
+    "news": true,
+    "cadence": "thu",
+    "note": "只看近 45 天的報導",
+    "added": "2026-12-27"
   }
 ];
 
@@ -9738,6 +9848,48 @@ self.OPPORTUNITIES = [
     "delivery": "arrival",
     "prestige": 1,
     "url": "https://www.gallery-muryow.com/curation2027",
+    "added": "2026-12-27",
+    "checked": "2026-12-27"
+  },
+  {
+    "id": "solitude-web-23",
+    "title": "孤獨城堡學院 × C-LAB 線上駐村 No. 23「WHAT IF …? Manuals for Uncertain Times」",
+    "org": "Akademie Schloss Solitude × 臺灣當代文化實驗場 C-LAB",
+    "type": "residency",
+    "for": [
+      "photo"
+    ],
+    "anyMedium": true,
+    "region": "eu",
+    "country": "DE",
+    "place": "線上",
+    "deadline": "2027-01-15",
+    "dueTime": "14:00",
+    "tz": "Europe/Berlin",
+    "status": "open",
+    "fee": "free",
+    "gives": [
+      "money",
+      "show"
+    ],
+    "amount": "€2,400",
+    "offers": "選 8 組，每組 €2,400，線上駐村八週（2027/2/25 到 4/25），成果在線上發表；由 C-LAB 黃羿瑄策畫，主題是不確定時代的「手冊」",
+    "eligibility": "各領域藝術家都可投，不限年齡，個人或團體，每人限一件；作品要能放在網路環境裡呈現。官網沒寫國籍限制",
+    "twEligible": "yes",
+    "requirements": [
+      "計畫標題與橫式主圖一張（JPEG 或 PNG，400 KB 以內）",
+      "英文概念說明 1,000 到 1,500 字元",
+      "呈現形式說明 500 字元以內",
+      "簡介 400 字元、過往作品 300 字元、獎項與補助 300 字元以內",
+      "PDF 作品集或計畫說明，10 頁、10 MB 以內",
+      "全部用英文，在官網申請系統送件"
+    ],
+    "prestige": 2,
+    "results": "2027-02",
+    "periodFrom": "2027-02-25",
+    "periodTo": "2027-04-25",
+    "deadlineNote": "主辦 12/23 到 1/10 休假，這段時間寫信問不到人。",
+    "url": "https://www.akademie-solitude.de/en/call-for-web-residencies-no-23-what-if/",
     "added": "2026-12-27",
     "checked": "2026-12-27"
   }

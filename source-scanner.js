@@ -8,26 +8,26 @@
   "use strict";
 
   const CATEGORY_PATTERNS = {
-    photobook: /livre photo|fotolibro|fotobuch|photo\s?books?|photobook|dummy\s?(?:book|award)|photo\s?zines?|zines?|artist[’']?s?\s?books?/i,
-    curator: /curator(?:s|ial|ing)?|curating|curatorial\s?(?:research|residency|project|program)/i,
+    photobook: /livre de photographie|livro de fotografia|fotolivro|libro fotografico|fotoboek|livre photo|fotolibro|fotobuch|photo\s?books?|photobook|dummy\s?(?:book|award)|photo\s?zines?|zines?|artist[’']?s?\s?books?/i,
+    curator: /commissaires? d['’]exposition|comisariado|curadur[ií]a|curadoria|kurator|curatoren|curator(?:s|ial|ing)?|curating|curatorial\s?(?:research|residency|project|program)/i,
     residency: /résidence|resid[eê]ncia|residenz|residen(?:cy|cies|t)|artist[\s-]+in[\s-]+residence|artist[\s-]+residency|\bAIR\s?(?:program|programme|residency)\b/i,
-    photo: /fotograf|photographie|photograph(?:y|er|ers|ic|ical)?|\bphotos?\b|lens[-\s]?based|documentary\s?photography|image[-\s]?based/i
+    photo: /fotograf|fotógraf|\bfoto(?=[-\s]?(?:opdracht|festival|wedstrijd|project|expo))|festival photo|photographie|photograph(?:y|er|ers|ic|ical)?|\bphotos?\b|lens[-\s]?based|documentary\s?photography|image[-\s]?based/i
   };
-  const OPPORTUNITY_PATTERN = /appel (?:à|a) (?:candidature|projet)|convocatoria|chamada aberta|ausschreibung|bando di concorso|call for proposals|artist commission|mentorship|portfolio review|photo essay|open[\s-]?calls?|call\s?(?:for|to)\s?(?:entries|artists|photographers|curators|submissions)|submit|submission|application|apply\s?now|opportunit(?:y|ies)|award|prize|contest|competition|grant|fellowship|residen|portfolio|exhibition|festival|photobook|photo\s?book|dummy\s?book|curator|photograph|lens[-\s]?based|artist[’']?s?\s?book/i;
+  const OPPORTUNITY_PATTERN = /open oproep|appel à participation|appel (?:à|a) (?:candidature|projet)|convocatoria|chamada aberta|ausschreibung|bando di concorso|call for proposals|artist commission|mentorship|portfolio review|photo essay|open[\s-]?calls?|call\s?(?:for|to)\s?(?:entries|artists|photographers|curators|submissions)|submit|submission|application|apply\s?now|opportunit(?:y|ies)|award|prize|contest|competition|grant|fellowship|residen|portfolio|exhibition|festival|photobook|photo\s?book|dummy\s?book|curator|photograph|lens[-\s]?based|artist[’']?s?\s?book/i;
   // 中文、日文、韓文：網站標題通常沒有英文關鍵字，要另外判斷
   const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
   const CJK_CATEGORY = {
-    photobook: /攝影書|摄影书|藝術家書|藝術書展|写真集|アートブック|小誌|사진집|아트북/i,
+    photobook: /攝影書|攝影集|摄影书|藝術家書|藝術書展|写真集|フォトブック|アートブック|小誌|사진집|사진책|포토\s?(?:더미)?북|아트북/i,
     curator: /策展|策劃人|キュレーター|キュレーション|큐레이터|큐레이팅/i,
-    residency: /駐留|驻留|驻地|驻场|驻馆|进驻|駐村|驻村|進駐|駐館|駐地|駐市|藝術村|レジデンス|滞在制作|滞在アーティスト|레지던시|입주\s?작가/i,
+    residency: /駐留|驻留|驻地|驻场|驻馆|进驻|駐村|驻村|進駐|駐館|駐地|駐市|藝術村|藝術家駐場|レジデンス|滞在制作|滞在アーティスト|레지던시|입주\s?(?:작가|예술가|예술인)/i,
     photo: /攝影|摄影|影像|写真|寫真|사진/i
   };
   // 必須有「徵件」這類字才算機會，避免把展覽介紹、新聞當線索
-  const CJK_OPPORTUNITY = /征集|征稿|征件|公开招募|开放申请|公開招募|オープンコール|오픈\s?콜|応募受付|徵件|徵選|徵求|徵集|徵展|徵稿|甄選|遴選|招募|公開徵|收件|申請展|受理申請|開始申請|開放申請|駐村計畫|進駐計畫|補助申請|獎助|公募|募集|応募|應募|締切|공모|모집|지원\s?신청/i;
+  const CJK_OPPORTUNITY = /徵購|作品購入|委託創作|委託拍攝|接受申請|作品買上|征购|征集|征稿|征件|公开招募|开放申请|公開招募|オープンコール|오픈\s?콜|応募受付|徵件|徵選|徵求|徵集|徵展|徵稿|甄選|遴選|招募|公開徵|收件|申請展|受理申請|開始申請|開放申請|駐村計畫|進駐計畫|補助申請|獎助|公募|募集|応募|應募|締切|공모|모집|지원\s?신청/i;
   // 結果公告、標案、活動報名、志工等不是機會
   const CJK_NOT_CALL = /(?:得獎|獲獎|入選|錄取|獲選|核定|審查|評選|徵選|徵件|甄選|補助).{0,8}(?:名單|結果|揭曉|公布)|结果公告|获奖名单|入选名单|公布结果|结果公布|結果公告|決標|招標|標案|採購|志工|工讀|職缺|徵才|人員甄選|約聘|實習生|当選|選考結果|入選者|スタッフ|アルバイト|심사\s?결과|선정\s?결과/i;
   const CJK_OTHER = /繪畫|油畫|水彩|水墨|書法|雕塑|陶藝|陶瓷|陶芸|工藝|版畫|插畫|漫畫|舞蹈|戲劇|劇場|戲曲|音樂|文學|小說|徵文|作文|詩歌|設計競賽|建築|時尚|公共藝術|絵画|彫刻|小説|俳句|演劇|舞踊|회화|조각|무용|연극|문학/;
-  const CJK_ARTS = /視覺藝術|當代藝術|當代創作|跨域|藝術家|藝術創作|展覽|展演|個展|聯展|美術館|現代美術|現代アート|アーティスト|芸術祭|시각예술|미술|작가/;
+  const CJK_ARTS = /視覺藝術|藝術計畫|當代藝術|當代創作|跨域|藝術家|藝術創作|展覽|展演|個展|聯展|美術館|現代美術|現代アート|アーティスト|芸術祭|시각예술|미술|작가/;
   const GENERIC_TITLES = new Set(["更多", "更多資訊", "了解更多", "看更多", "閱讀更多", "閱讀全文", "詳情", "詳細內容", "詳細資訊", "查看詳情", "我要報名", "立即報名", "線上報名", "報名", "報名表", "下載", "簡章下載", "徵件簡章", "徵件", "駐村", "公募", "募集", "最新消息", "詳しく見る", "詳細はこちら", "続きを読む", "応募する", "더보기", "read more", "learn more", "more", "apply", "apply now", "click here", "view", "details", "website", "open", "submit"]);
 
   function decodeEntities(value) {
@@ -102,6 +102,7 @@
     for (const m of t.matchAll(/(?<!\d)(1[01]\d|12\d)\s*(?:年|學年)/g)) ys.push(+m[1] + 1911);
     return ys.length > 0 && Math.max(...ys) < thisYear();
   }
+  const NEWS_SKIP = /創業|志工|月薪|學藝員|譯者|微電影|頒獎|得獎作品|見習|웹툰|문학관|기자단|기자\s?모집|인턴|취업|창업|サポーター|ボランティア|scholarship|agricole/i;
   const REPOST_DAYS = 120;
   const tooOld = value => {
     const t = Date.parse(String(value || "").replace(/^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})$/, "$1-$2-$3"));
@@ -109,7 +110,7 @@
   };
 
   // 已經結束的公告和得獎名單
-  const CLOSED = /(?:submissions?|applications?|open call|entries|call) (?:are |is )?(?:now )?(?:closed|ended)|no longer accepting|not (?:currently )?accepting|winners? announced|résultats du concours|已截止|徵件結束|募集終了|受付終了|入選名單|徵件結果|結果公告|모집종료/i;
+  const CLOSED = /모집\s?마감|募集締切済|convocatoria cerrada|inscrições encerradas|candidatures closes|bewerbungsfrist abgelaufen|(?:submissions?|applications?|open call|entries|call) (?:are |is )?(?:now )?(?:closed|ended)|no longer accepting|not (?:currently )?accepting|winners? announced|résultats du concours|已截止|徵件結束|募集終了|受付終了|入選名單|徵件結果|結果公告|모집종료/i;
   function classifyCjk(title, context, source) {
     const t = String(title || ""), all = `${t} ${context || ""}`;
     if (!CJK.test(all) || CJK_NOT_CALL.test(t) || titleIsOld(t)) return null;
@@ -126,7 +127,7 @@
     let found = hit(t);
     if (!found.length && !other) found = hit(all);
     // 台灣與日韓的駐村常掛在攝影或策展來源底下，駐村一律放行
-    if(!found.length && /open[ -]?call|call for (entries|submissions)/i.test(t)) return classify(t,source);
+    if(!found.length && /open[ -]?call|call for (entries|submissions)/i.test(t)) { const k=classify(t,source); if(k||!CJK_ARTS.test(t)) return k; }
     const usable = found.filter(k => allowed.has(k) || k === "residency");
     if (usable.length && !(other && usable[0] === "residency" && !/視覺|攝影|影像|策展|写真|사진/.test(t))) return { category: usable[0], matched: usable, scoped: false };
     if (other || found.length) return null;
@@ -514,7 +515,9 @@
       if (source?.news) {
         const at = Date.parse(date);
         if (Number.isFinite(at) && at < Date.now() - 46 * 86400000) continue;
-        if (!/徵件|徵選|徵求|徵集|徵購|募集|公募|助成|開放申請|受理申請|open call|call for|residenc|fellowship|\bgrants?\b|commission|deadline/i.test(title)) continue;
+        if (!CJK_OPPORTUNITY.test(title) && !/助成|open[ -]call|call for|calls? open|residenc|fellowship|\bgrants?\b|commission|deadline|appels? à (?:candidature|projet|participation)|open oproep|convocatoria|ausschreibung|bando/i.test(title)) continue;
+        // 新聞裡的創業、志工、漫畫、文學駐村不是要找的
+        if (NEWS_SKIP.test(title) || titleIsOld(title)) continue;
       }
       const cjk = CJK.test(title);
       if (!cjk && !OPPORTUNITY_PATTERN.test(haystack) && !(source?.id==="opencall-list" && /photo|grant|opportunit|residen|weekly|digest/i.test(haystack))) continue;
@@ -835,7 +838,9 @@
         if (index >= queue.length) return;
         const origin=new URL(queue[index].url).origin;
         const previous=hosts.get(origin);
-        const next=Promise.resolve(previous).then(()=>scanOne(queue[index],opts));
+        // Google 新聞連續抓太快會被擋（429），同網域隔一秒多再抓下一組
+        const gap=previous&&/\/\/news\.google\.com$/.test(origin)?1200:0;
+        const next=Promise.resolve(previous).then(()=>gap&&new Promise(r=>setTimeout(r,gap))).then(()=>scanOne(queue[index],opts));
         hosts.set(origin,next);
         results[index]=await next;
         finished++;
