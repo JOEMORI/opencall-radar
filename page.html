@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>徵件雷達</title>
+  <link rel="icon" href="icons/32.png">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <header class="top">
+    <h1>徵件雷達</h1>
+    <p class="summary" id="summary"></p>
+    <div class="mode" id="mode" role="group" aria-label="切換攝影或策展"></div>
+  </header>
+
+  <div class="bar" id="bar">
+    <div class="fresh" id="fresh" role="status" hidden></div>
+    <nav class="views" aria-label="分頁">
+      <button data-view="list">清單</button>
+      <button data-view="track">追蹤中 <span class="count" id="trackCount"></span></button>
+      <button data-view="week">最近新增 <span class="count red" id="weekCount"></span></button>
+      <button data-view="cal">月曆</button>
+      <button data-view="fund">補助 <span class="count" id="fundCount"></span></button>
+      <button data-view="org">機構</button>
+      <button data-view="picter">Picter <span class="count red" id="picCount"></span></button>
+      <span class="v-gap"></span>
+      <button data-view="review" class="v-side">線索與來源 <span class="count red" id="reviewCount"></span></button>
+      <button data-view="me" class="v-side">設定</button>
+    </nav>
+    <div class="filters" id="filters" role="search" aria-label="篩選">
+      <div class="phase" id="phase" role="group" aria-label="收件狀態"></div>
+      <div class="tchips" id="tchips" role="group" aria-label="類型"></div>
+      <div class="ctrl">
+        <input type="search" id="q" aria-label="搜尋" placeholder="搜尋名稱、國家、需求">
+        <button class="pick" id="topOnly" type="button"></button>
+        <select id="fRegion" aria-label="地區">
+          <option value="all">全部地區</option>
+          <option value="tw">台灣</option>
+          <option value="asia">亞洲</option>
+          <option value="eu">歐洲</option>
+          <option value="global">全球・線上</option>
+        </select>
+        <select id="sort" aria-label="排序">
+          <option value="date">依日期</option>
+          <option value="fit">依優先度</option>
+        </select>
+        <details class="more-f" id="moreF">
+          <summary>更多篩選<span class="dot" id="moreDot"></span></summary>
+          <div class="pop">
+            <label><input type="checkbox" id="onlyFree"> 只看免報名費</label>
+            <label><input type="checkbox" id="onlyDirect"> 只看台灣籍可直接申請</label>
+            <label><input type="checkbox" id="onlyStar"> 只看 ★ 國際知名</label>
+            <label><input type="checkbox" id="onlyPicter"> 只看 Picter 上的徵件</label>
+            <label><input type="checkbox" id="hideSelf"> 隱藏自費駐村</label>
+            <label><input type="checkbox" id="hideAny"> 隱藏不限媒材的徵件</label>
+            <div class="pop-row" id="densityRow"><span>顯示</span><div class="seg" id="density" role="group" aria-label="顯示方式">
+              <button data-d="compact">左右分欄</button>
+              <button data-d="full">全部展開</button>
+            </div></div>
+            <button class="share-toggle" id="shareToggle" type="button">勾選幾筆分享給別人</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <main id="main">
+    <section id="viewList" class="view"></section>
+    <section id="viewPicter" class="view"></section>
+    <section id="viewFund" class="view"></section>
+    <section id="viewCal" class="view"></section>
+    <section id="viewTrack" class="view"></section>
+    <section id="viewWeek" class="view"></section>
+    <section id="viewOrg" class="view"></section>
+    <section id="viewReview" class="view">
+      <div id="reviewBody"></div>
+      <section class="rv-sec" id="collect">
+        <div class="rv-head"><div><h2 class="rv-h">匯入</h2><p class="hint">把電子報、海報、PDF 簡章或網頁變成線索，先看辨識結果再存。</p></div></div>
+        <div class="take" id="dropHere">
+          <div class="take-row">
+            <label>要做什麼 <select id="takeMode"><option value="call">抓徵件</option><option value="grant">從補助名單反查機構</option><option value="cv">從攝影師簡歷反查機構</option><option value="partner">從評審與合作單位反查機構</option></select></label>
+            <label>圖片文字 <select id="takeLang"><option value="chi_tra">繁體中文</option><option value="eng">英文</option><option value="chi_sim">簡體中文</option><option value="jpn">日文</option><option value="kor">韓文</option></select></label>
+            <label class="btn ghost take-file">選檔案<input type="file" id="takeFile" accept=".eml,.txt,.xml,.rss,.atom,.htm,.html,.pdf,.png,.jpg,.jpeg,.webp"></label>
+          </div>
+          <textarea id="takeText" rows="5" aria-label="徵件原文" placeholder="貼上文字或截圖，也可以把檔案拖進來。幾則不同的徵件用單獨一行 --- 隔開。"></textarea>
+          <div class="take-row"><input id="takeUrl" type="url" placeholder="原文網址（選填）。只有網址時按「讀網址」" aria-label="原文網址"><button class="btn ghost" id="readUrl" type="button">讀網址</button><button class="btn" id="takeParse" type="button">辨識</button><button class="link" id="takeClear" type="button">清空</button></div>
+          <p id="takeStatus" role="status"></p>
+          <div id="takeRows"></div>
+          <div class="take-row" id="takeActions" hidden><button class="btn" id="takeSave" type="button">儲存勾選的</button><button class="link" id="takeToggle" type="button">全選／全不選</button></div>
+          <details class="how"><summary>檔案會不會外傳</summary><p>不會，都在這台電腦上讀。一個檔案最大 25 MB，PDF 最多 60 頁。英文以外的圖片文字，第一次用會從 GitHub 下載語言檔（每種約 2 MB）；網路擋住的話，可以自己下載 <a href="https://github.com/tesseract-ocr/tessdata_fast" target="_blank" rel="noopener">tessdata_fast</a> 的檔案再載入：<input type="file" id="takeModel" accept=".traineddata" aria-label="載入語言檔"></p><p><label><input type="checkbox" id="forceOCR"> PDF 抓不到字時，改用圖片方式逐頁辨識</label></p></details>
+        </div>
+        <details class="how"><summary>多語搜尋詞</summary><p class="hint">點了會用 Google 搜尋。也可以複製到 <a href="https://www.google.com/alerts" target="_blank" rel="noopener">Google 快訊</a>，再把 RSS 加到下面「來源」裡的 Google 快訊。</p><div id="queryList"></div></details>
+      </section>
+      <div id="sourcesBody"></div>
+    </section>
+    <section id="viewMe" class="view"></section>
+  </main>
+
+  <div class="sharebar" id="sharebar" role="region" aria-label="分享" hidden>
+    <span id="shareCount"></span>
+    <button id="shareCopy">複製成文字</button>
+    <button id="shareClear" class="ghost">清除</button>
+    <button id="shareClose" class="ghost">關閉</button>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <dialog id="detail" aria-label="詳細資料"><div id="detailBody"></div></dialog>
+
+  <footer class="foot" id="foot"></footer>
+
+  <script src="data.js"></script>
+  <script src="funding.js"></script>
+  <script src="picter.js"></script>
+  <script src="dates.js"></script>
+  <script src="fit.js"></script>
+  <script src="source-scanner.js"></script>
+  <script src="vendor/ocr/tesseract.min.js"></script>
+  <script src="intake.js"></script>
+  <script src="media.js"></script>
+  <script src="intel.js"></script>
+  <script src="research.js"></script>
+  <script src="org.js"></script>
+  <script src="page.js"></script>
+  <script src="collect.js"></script>
+</body>
+</html>
