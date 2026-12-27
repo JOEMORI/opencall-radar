@@ -86,10 +86,6 @@ button { cursor: pointer; }
 .summary .u b { color: var(--urgent); }
 .summary .nw b { color: var(--new); }
 .summary .pd b { color: var(--track); }
-.mode { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
-.mode button { border: 0; background: none; padding: 4px 16px; border-radius: 999px; font-size: 14.5px; color: var(--muted); }
-.mode button.on { background: var(--ink); color: var(--card); font-weight: 600; }
-.mode small { margin-left: 6px; font-size: 12px; }
 
 /* 這週要知道 */
 .notes { margin: 14px 0 4px; }
@@ -507,7 +503,6 @@ dialog::backdrop { background: rgba(10, 30, 26, .5); }
   h2.grp { top: 0; }
   .views { flex-wrap: nowrap; overflow-x: auto; }
   .views button { white-space: nowrap; padding: 8px 9px; font-size: 14px; }
-  .mode button { padding: 6px 14px; font-size: 14px; }
   .r-ctry { width: 48px; }
   .r-ctry .cf { font-size: 19px; }
   .r-ctry .cn { font-size: 10px; }

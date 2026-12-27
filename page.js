@@ -86,7 +86,6 @@ const state = {
 };
 const P = () => state.me;
 const VIEWS = ["list", "track", "week", "cal", "fund", "picter", "org", "review", "me"];
-const MODES = [["all", "全部"], ["photo", "攝影"], ["photocur", "攝影策展"], ["curator", "策展"]];
 
 const store = {
   async get(key) {
@@ -278,7 +277,7 @@ function prepTag(o) {
 }
 
 // 適合度：共用 fit.js
-const fit = o => fitScore(o, state.filters.for, !state.showTw);
+const fit = o => fitScore(o, "all", !state.showTw);
 const primary = o => ASIA.includes(o.region);
 const isTop = o => !o.isFund && fit(o).level[0] === "hi" && !mustKnow(o).some(m => m[0] === "bad");
 const topTag = o => isTop(o) ? `<span class="top-tag" title="${esc(fit(o).why.join("、"))}">優先</span>` : "";
@@ -621,11 +620,10 @@ function fundRow(f) {
   </div>`;
 }
 const drawRow = o => o.isFund ? fundRow(o) : row(o);
-const modeOk = o => { const m = state.filters.for; return m === "photocur" ? o.for.includes("curator") : inMode(o, m); };
 const canNow = f => (f.twEligible || "yes") === "yes";
 function fundList() {
   const ff = state.fundF;
-  return funds.filter(f => !isHidden(f) && modeOk(f))
+  return funds.filter(f => !isHidden(f))
     .filter(f => ff.src === "all" || f.country === ff.src)
     .filter(f => ff.use === "all" || f.uses.includes(ff.use))
     .filter(f => !ff.mine || !state.showTw || canNow(f));
@@ -754,7 +752,7 @@ function renderList() {
     `<div class="split"><div class="lcol">${groups.length ? colHead : ""}${html}</div><aside class="rcol">${paneHtml(state.selected)}</aside></div>`;
   document.querySelector(`#viewList .lcol [data-sel="${state.selected}"]`)?.classList.add("sel");
 }
-const filtered = () => !!state.q || Object.entries(BLANK_FILTERS).some(([k, v]) => k !== "for" && state.filters[k] !== v);
+const filtered = () => !!state.q || Object.entries(BLANK_FILTERS).some(([k, v]) => state.filters[k] !== v);
 function emptyHtml() {
   const other = state.phase === "est" ? "open" : "est", n = data.filter(o => (other === "est" ? o.status === "estimated" : isLive(o)) && matches(o)).length;
   return `<div class="empty"><p>${state.phase === "est" ? "「還沒開放」" : "「收件中」"}沒有符合的項目${state.q ? `，搜尋的是「${esc(state.q)}」` : ""}。</p>
@@ -1332,13 +1330,17 @@ function toggleTrack(id) {
 // ───── 類型快速切換 ─────
 const TYPE_ORDER = ["opencall", "award", "photobook", "residency", "venue", "grant", "workshop"];
 const inPhase = o => state.view === "cal" ? isLive(o) || o.status === "estimated" : state.phase === "est" ? o.status === "estimated" : isLive(o);
+// 領域和類型混在同一排，一次選一個；存檔仍分成 for 與 type 兩欄
+const CHIPS = [["all", "全部"], ["for:photo", "攝影"], ["for:curator", "策展"], ["for:photocur", "攝影策展"], ["type:residency", "駐村"], ["type:photobook", "攝影書"],
+  ...TYPE_ORDER.filter(t => !["residency", "photobook"].includes(t)).map(t => ["type:" + t, TYPE[t]])];
+const chipFilter = k => { const [a, b] = k.split(":"); return { for: a === "for" ? b : "all", type: a === "type" ? b : "all" }; };
+const chipNow = () => state.filters.type !== "all" ? "type:" + state.filters.type : state.filters.for !== "all" ? "for:" + state.filters.for : "all";
 function typeChips() {
-  const n = t => data.filter(o => inPhase(o) && matches(o, { f: { ...state.filters, type: t } })).length;
-  const cur = state.filters.type;
-  return [["all", "全部"], ...TYPE_ORDER.map(t => [t, TYPE[t]])].map(([k, l]) => {
-    const c = n(k);
+  const cur = chipNow();
+  return CHIPS.map(([k, l]) => {
+    const c = data.filter(o => inPhase(o) && matches(o, { f: { ...state.filters, ...chipFilter(k) } })).length;
     if (!c && k !== "all" && k !== cur) return "";
-    return `<button data-ftype="${k}" aria-pressed="${cur === k}" class="${cur === k ? "on" : ""}">${l}<small>${c}</small></button>`;
+    return `<button data-chip="${k}" aria-pressed="${cur === k}" class="${cur === k ? "on" : ""}">${l}<small>${c}</small></button>`;
   }).join("");
 }
 function phaseSeg() {
@@ -1491,12 +1493,8 @@ function render() {
     (prepDue ? `<span class="pd">追蹤中該準備 <b>${prepDue}</b></span>` : "");
   ackBadge(live.filter(o => daysTo(o) <= 7));
 
-  document.getElementById("mode").innerHTML = MODES.map(([k, l]) => {
-    const n = data.filter(o => isLive(o) && !isHidden(o) && inMode(o, k)).length;
-    return `<button data-mode="${k}" aria-pressed="${state.filters.for === k}" class="${state.filters.for === k ? "on" : ""}">${l}<small>${n}</small></button>`;
-  }).join("");
   document.getElementById("trackCount").textContent = Object.keys(P().tracked).length || "";
-  document.getElementById("fundCount").textContent = funds.filter(f => !isHidden(f) && modeOk(f) && (isLive(f) || f.status === "rolling")).length || "";
+  document.getElementById("fundCount").textContent = funds.filter(f => !isHidden(f) && (isLive(f) || f.status === "rolling")).length || "";
   document.getElementById("weekCount").textContent = w.unseen.length || "";
   document.getElementById("reviewCount").textContent = state.inbox.filter(x => x.status === "pending").length || "";
   document.querySelectorAll(".views button").forEach(b => {
@@ -1680,7 +1678,7 @@ document.addEventListener("click", e => {
   if ((x = q("[data-phase]"))) { state.phase = x.dataset.phase; state.selected = null; persist(); render(); window.scrollTo({ top: 0 }); return; }
   if ((x = q("[data-clear]"))) {
     if (x.dataset.clear === "fund") state.fundF = { src: "all", use: "all", mine: false };
-    else { state.filters = { ...BLANK_FILTERS, for: state.filters.for }; state.q = ""; document.getElementById("q").value = ""; }
+    else { state.filters = { ...BLANK_FILTERS }; state.q = ""; document.getElementById("q").value = ""; }
     state.selected = null; persist(); render(); return;
   }
   if (q("[data-reload]")) { reloadApp(); return; }
@@ -1693,10 +1691,9 @@ document.addEventListener("click", e => {
   if (q("[data-update-dismiss]")) { upd.error = ""; checkFresh(false); return; }
   if ((x = q("[data-update-open]"))) { openDetail(x.dataset.updateOpen); return; }
   if (q("#topOnly")) { state.filters.onlyTop = !state.filters.onlyTop; state.selected = null; persist(); render(); return; }
-  if ((x = q("[data-ftype]"))) { state.filters.type = x.dataset.ftype; state.selected = null; persist(); render(); return; }
+  if ((x = q("[data-chip]"))) { Object.assign(state.filters, chipFilter(x.dataset.chip)); state.selected = null; persist(); render(); return; }
   if (q("[data-pic=reload]")) { fetchPicter(true); return; }
   if ((x = q("[data-fsrc]"))) { state.fundF.src = x.dataset.fsrc; persist(); render(); return; }
-  if ((x = q("[data-mode]"))) { state.filters.for = x.dataset.mode; state.selected = null; persist(); render(); return; }
   if ((x = q("[data-goview]"))) { if(document.getElementById("detail").open)document.getElementById("detail").close();state.view = x.dataset.goview; persist(); render(); window.scrollTo({ top: 0 }); return; }
   if ((x = q(".views button"))) { state.view = x.dataset.view; persist(); render(); window.scrollTo({ top: 0 }); return; }
   if ((x = q("#density button"))) { state.density = x.dataset.d; persist(); render(); return; }
@@ -1901,6 +1898,7 @@ function tidyState() {
   state.filters = Object.fromEntries(Object.entries(BLANK_FILTERS).map(([k, d]) => [k, typeof d === "boolean" ? f[k] === true : f[k]]));
   state.filters.type = pick(f.type, ["all", ...TYPE_ORDER], "all");
   state.filters.for = pick(f.for, ["all", "photo", "photocur", "curator"], "all");
+  if (state.filters.type !== "all") state.filters.for = "all";
   state.filters.region = pick(f.region, ["all", "tw", "asia", "eu", "global"], "all");
   state.view = pick(state.view, VIEWS, "list");
   state.sort = pick(state.sort, ["date", "fit"], "date");

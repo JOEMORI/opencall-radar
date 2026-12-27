@@ -70,10 +70,9 @@ async function checkNew(d, radar, quiet = false) {
   const me = radar?.me || { hidden: [] };
   const foreign = radar?.showTw === false;
   const hidden = new Set([...(me.hidden || []), ...(foreign ? items.filter(o => o.nat === "tw" && !me.tracked?.[o.id]).map(o => o.id) : [])]);
-  const mode = radar?.filters?.for || "all";
   const opps = d.opportunities.filter(o => fresh.includes(o) && !hidden.has(o.id) && o.status!=="estimated")
     .filter(o => o.status !== "open" || !isOver(o))
-    .filter(o => me.tracked?.[o.id] || fitScore(o, mode, foreign).level[0] === "hi");
+    .filter(o => me.tracked?.[o.id] || fitScore(o, "all", foreign).level[0] === "hi");
   const funds = d.funding.filter(f => fresh.includes(f) && !hidden.has(f.id) && f.status!=="estimated" && (!f.deadline||!isOver(f)))
     .filter(f => (f.twEligible || "yes") === "yes");
   const titles = [...opps, ...funds].map(o => o.title);
