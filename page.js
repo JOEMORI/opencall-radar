@@ -20,7 +20,7 @@ const COUNTRY = {
 };
 const STATUS = [["consider", "考慮中"], ["prepare", "準備中"], ["submitted", "已投件"], ["done", "已有結果"]];
 const RESULT = [["", "結果未定"], ["selected", "入選"], ["shortlist", "入圍・候補"], ["rejected", "未入選"], ["skipped", "最後沒投"]];
-const RESIDENCE = [["tw", "台灣"], ["nl", "荷蘭"], ["eu", "歐洲其他國家"], ["other", "其他"]];
+
 const CUR = { EUR: "€", USD: "$", JPY: "¥", TWD: "NT$", GBP: "£", HKD: "HK$" };
 const TZNAME = {
   UTC: "世界標準時間",
@@ -47,7 +47,7 @@ const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const wide = matchMedia("(min-width: 1100px)");
 
 // ───── 狀態 ─────
-const blankMaterials = () => ({ bioEn: "", bioZh: "", statementEn: "", statementZh: "", portfolio: "", cv: "" });
+
 const BLANK_FILTERS = { type: "all", for: "all", region: "all", onlyStar: false, onlyFree: false, onlyDirect: false, hideSelf: false, onlyPicter: false, hideAny: false, onlyTop: false };
 const state = {
   view: "list",
@@ -58,7 +58,9 @@ const state = {
   q: "",
   cal: null,
   selected: null,
-  selFund: null,
+  selBy: {},
+  picTab: "in",
+  weekTab: "added",
   share: false,
   shareSel: new Set(),
   inbox: [],
@@ -70,7 +72,7 @@ const state = {
   notifyNew: true,
   fundF: { src: "all", use: "all", mine: false },
   pic: { live: null, at: null, err: null, loading: false },
-  me: { residence: "tw", student: false, photobook: false, moveMonth: "", birthYear: "", asiaFirst: true, tracked: {}, hidden: [], materials: blankMaterials() }
+  me: { tracked: {}, hidden: [] }
 };
 const P = () => state.me;
 const VIEWS = ["list", "track", "week", "cal", "fund", "picter", "org", "review", "me"];
@@ -174,21 +176,8 @@ function feeTag(o) {
   }
   return `<span class="tag fee">報名費：${esc(o.feeNote || "見官網")}</span>`;
 }
-// 資格：依居住地與預計回台月份判斷
-function elig(o) {
-  const p = P();
-  const inEU = p.residence === "nl" || p.residence === "eu";
-  const after = afterMove(o, p);
-  const before = p.moveMonth && p.residence !== "tw";
-  switch (o.twEligible || "yes") {
-    case "yes": return null;
-    case "eu": return !inEU ? ["bad", "需居住歐洲・不符合"] : after ? ["bad", "需住歐洲・回台後才截止"] : ["fine", before ? "需住歐洲・回台前可申請" : "需居住歐洲・符合"];
-    case "nl": return p.residence !== "nl" ? ["bad", "需以荷蘭為基地・不符合"] : after ? ["bad", "需住荷蘭・回台後才截止"] : ["fine", before ? "需住荷蘭・回台前可申請" : "需以荷蘭為基地・符合"];
-    case "org": return ["warn", "需機構提名"];
-    case "check": return ["ask", "資格待確認"];
-  }
-  return null;
-}
+// 資格：只寫簡章的限制，不猜看的人符不符合
+const elig = o => fundElig({ twEligible: o.twEligible })[0] || null;
 // 活動期間與公布日
 const ym = s => { const [y, m, d] = s.split("-"); return `${y}/${+m}${d ? `/${+d}` : ""}`; };
 const endOf = s => { if (s.length > 7) return s; const [y, m] = s.split("-").map(Number); return iso(new Date(y, m, 0)); };
@@ -203,11 +192,6 @@ const isStale = o => o.checked && -daysLeft(o.checked) > 30;
 function timingNotes(o) {
   const out = [], me = P(), r = rangeOf(o);
   if (!r) return out;
-  if (me.moveMonth && me.residence !== "tw") {
-    const mv = me.moveMonth + "-01";
-    if (!primary(o) && o.country !== "WW" && r[0] >= mv) out.push(["warn", "活動在你回台之後"]);
-    if (o.region === "tw" && r[0] < mv) out.push(["warn", "活動在你回台之前"]);
-  }
   for (const id of Object.keys(me.tracked)) {
     if (id === o.id) continue;
     const x = byId[id];
@@ -240,34 +224,20 @@ const mkRules = o => {
 };
 function ageRule(o) {
   const t = o.eligibility || "";
-  let m, lo = null, hi = null, label = "";
-  if ((m = t.match(/(\d{2})\s*(?:到|–|-|至)\s*(\d{2})\s*歲/))) { lo = +m[1]; hi = +m[2]; label = `${lo}–${hi} 歲`; }
-  else if ((m = t.match(/未滿\s*(\d{2})\s*歲/))) { hi = +m[1] - 1; label = `未滿 ${m[1]} 歲`; }
-  else if ((m = t.match(/(\d{2})\s*歲以下/))) { hi = +m[1]; label = `${m[1]} 歲以下`; }
-  else if ((m = t.match(/(\d{4})\s*(?:年|\/1\/1)[^，。；]{0,10}?以後出生/))) {
-    const by = +P().birthYear, label = `${m[1]} 年以後出生`;
-    return by ? by >= +m[1] ? ["fine", `${label}・你符合`] : ["bad", `${label}・你不符合`] : ["info", `年齡限制 ${label}`];
-  }
-  else return null;
-  const by = +P().birthYear;
-  if (!by) return ["info", `年齡限制 ${label}`];
-  const y = o.deadline ? parseDate(o.deadline).getFullYear() : startOfToday().getFullYear();
-  const age = y - by;
-  if(age===lo || (hi!=null&&age===hi+1))return ["ask",`${label}・剛好在界線上，看主辦方用哪天算`];
-  const ok = (lo == null || age >= lo) && (hi == null || age <= hi);
-  return ok ? ["fine", `${label}・你符合`] : ["bad", `${label}・你不符合`];
+  let m;
+  const say = x => ["info", `年齡限制 ${x}`];
+  if ((m = t.match(/(\d{2})\s*(?:到|–|-|至)\s*(\d{2})\s*歲/))) return say(`${m[1]}–${m[2]} 歲`);
+  if ((m = t.match(/未滿\s*(\d{2})\s*歲/))) return say(`未滿 ${m[1]} 歲`);
+  if ((m = t.match(/(\d{2})\s*歲以下/))) return say(`${m[1]} 歲以下`);
+  if ((m = t.match(/(\d{4})\s*(?:年|\/1\/1)[^，。；]{0,10}?以後出生/))) return say(`${m[1]} 年以後出生`);
+  return null;
 }
 function mustKnow(o) {
   const out = [];
   const e = o.isFund ? null : elig(o);
-  if (e) out.push([e[0] === "fine" ? "fine" : e[0] === "bad" ? "bad" : "warn", e[1]]);
-  if(o.delivery==="arrival"){
-    out.push(["warn","截止日前要寄到，郵戳不算"]);
-    const send=parseDate(calendarDay(o));send.setDate(send.getDate()-(Number(P().shipDays)||0));
-    const print=new Date(send);print.setDate(print.getDate()-(Number(P().printDays)||0));
-    if(+P().shipDays>0)out.push(["info",`最晚 ${fmtD(send)} 寄出${+P().printDays > 0 ? `，${fmtD(print)} 開始印` : ""}`]);
-  }
-  const student=self.studentCheck(o,P()); if(student&&!o.isFund)out.push(student);
+  if (e) out.push(["warn", e[1]]);
+  if (o.delivery === "arrival") out.push(["warn", "截止日前要寄到，郵戳不算"]);
+  const student = studentCheck(o); if (student) out.push(student);
   const ag = ageRule(o);
   if (ag) out.push(ag);
   out.push(...mkRules(o));
@@ -290,7 +260,7 @@ function prepInfo(o) {
   if (!o.deadline || o.status !== "open") return null;
   const left = isOver(o) ? -1 : daysTo(o);
   if (left < 0) return null;
-  const lead = Math.max(leadDays(o),o.delivery==="arrival"&&+P().shipDays>0?(+P().shipDays||0)+(+P().printDays||0):0);
+  const lead = leadDays(o);
   const start = parseDate(calendarDay(o)); start.setDate(start.getDate() - lead);
   return { lead, start, due: left - lead <= 0 };
 }
@@ -301,31 +271,13 @@ function prepTag(o) {
 }
 
 // 適合度：共用 fit.js
-const fit = o => fitScore(o, P(), state.filters.for);
+const fit = o => fitScore(o, state.filters.for);
 const primary = o => ASIA.includes(o.region);
 const isTop = o => !o.isFund && fit(o).level[0] === "hi" && !mustKnow(o).some(m => m[0] === "bad");
 const topTag = o => isTop(o) ? `<span class="top-tag" title="${esc(fit(o).why.join("、"))}">優先</span>` : "";
 const givesHtml = o => (o.gives || []).length
   ? GIVES.filter(([k]) => o.gives.includes(k)).map(([k, l]) => `<span class="gv gv-${k}">${l}</span>`).join("")
   : `<span class="gv none">${o.selfFunded ? "自費" : ""}</span>`;
-
-// 素材字數
-const len = s => [...(s || "")].length;
-function limitChecks(o) {
-  const m = P().materials, out = [];
-  for (const r of o.requirements || []) {
-    const mm = r.replace(/,/g, "").match(/(\d+)\s*字元/);
-    if (!mm || /機構/.test(r)) continue;
-    const limit = +mm[1];
-    let kind = null;
-    if (/簡介/.test(r)) kind = ["bioEn", "英文簡介"];
-    else if (/說明|論述|陳述|提案|自述/.test(r)) kind = ["statementEn", "英文自述"];
-    if (!kind || !m[kind[0]]) continue;
-    const n = len(m[kind[0]]);
-    out.push(`<li class="${n > limit ? "over" : "ok"}">你的${kind[1]} ${fmtNum(n)} 字元，${n > limit ? `超過上限 ${fmtNum(limit)}，要刪 ${fmtNum(n - limit)} 字元` : `符合上限 ${fmtNum(limit)}`}</li>`);
-  }
-  return out.length ? `<ul class="limits">${out.join("")}</ul>` : "";
-}
 
 function matches(o, { ignoreHidden = false, f = state.filters } = {}) {
   if (!ignoreHidden && isHidden(o)) return false;
@@ -335,7 +287,7 @@ function matches(o, { ignoreHidden = false, f = state.filters } = {}) {
   if (!["all", "asia"].includes(f.region) && o.region !== f.region) return false;
   if (f.onlyStar && o.prestige < 3) return false;
   if (f.onlyFree && o.fee !== "free") return false;
-  if (f.onlyDirect && ((o.twEligible || "yes") !== "yes" || self.studentCheck(o,P()) || ageRule(o)?.[0]==="bad")) return false;
+  if (f.onlyDirect && (o.twEligible || "yes") !== "yes") return false;
   if (f.hideSelf && o.selfFunded) return false;
   if (f.onlyPicter && o.source !== "picter") return false;
   if (f.hideAny && o.anyMedium) return false;
@@ -358,17 +310,15 @@ function calLink(o) {
 }
 
 // ───── 補助搭配 ─────
-const blocked = f => fundElig(f, P()).some(e => e[0] === "bad");
 function pairOk(f, o) {
   const p = f.pairs;
   if (!p || o.isFund || !p.types.includes(o.type)) return false;
   if (!o.for.some(x => p.for.includes(x))) return false;
   if (p.where === "abroad" && (o.country === "TW" || o.country === "WW")) return false;
   if (p.where === "eu-other") {
-    const home = P().residence === "nl" ? "NL" : null;
-    if (!CE.includes(o.country) || o.country === home) return false;
+    if (!CE.includes(o.country)) return false;
   }
-  return !blocked(f);
+  return true;
 }
 const pairedFunds = o => funds.filter(f => !isHidden(f) && pairOk(f, o));
 const pairedOpps = f => data.filter(o => (isLive(o) || (o.status === "estimated" && !isLapsed(o))) && !isHidden(o) && pairOk(f, o));
@@ -382,8 +332,7 @@ function pairsLine(o) {
   const fs = pairedFunds(o);
   if (!fs.length) return "";
   return `<details class="more"><summary>可搭配的補助 ${fs.length} 項</summary><div class="pairs">${fs.map(f =>
-    { const later = fundElig(f, P()).some(e => e[0] === "later");
-      return `<button class="pf${later ? " later" : ""}" data-open="${f.id}" title="${esc(f.amount)}${later ? "（在學期間不能申請）" : ""}">${countryOf(f)[0]} ${esc(f.title)}<small>${later ? "畢業後・" : ""}${nextLabel(f)}</small></button>`; }).join("")}</div></details>`;
+    `<button class="pf" data-open="${f.id}" title="${esc(f.amount)}">${countryOf(f)[0]} ${esc(f.title)}<small>${nextLabel(f)}</small></button>`).join("")}</div></details>`;
 }
 
 // ───── 共用小元件 ─────
@@ -433,7 +382,7 @@ function shareBox(o) {
 }
 function trackBtn(o, small = false) {
   const tr = P().tracked[o.id];
-  if (small) return `<button class="tb${tr ? " on" : ""}" data-track="${o.id}" title="${tr ? "取消追蹤" : "追蹤"}">${tr ? "✓" : "＋"}</button>`;
+  if (small) return `<button class="tb${tr ? " on" : ""}" data-track="${o.id}" title="${tr ? "取消追蹤" : "加到「追蹤中」，會提醒你準備"}">${tr ? "追蹤中" : "追蹤"}</button>`;
   return `<button class="track-btn${tr ? " on" : ""}" data-track="${o.id}">${tr ? "✓ 追蹤中" : "＋ 追蹤"}</button>`;
 }
 
@@ -442,7 +391,7 @@ function row(o, opts = {}) {
   const di = daysInfo(o);
   const est = o.status === "estimated";
   const [flag, cname] = countryOf(o);
-  const catches = mustKnow(o).filter(m => ["bad", "warn", "ask"].includes(m[0]) && !/^要付費|^要付報名費|^自費駐村|撞期$/.test(m[1])).map(m => m[1].replace("・", "，"));
+  const catches = mustKnow(o).filter(m => ["bad", "warn", "ask"].includes(m[0]) && !/^要付費|^要付報名費|^自費駐村|撞期$|時段重疊/.test(m[1])).map(m => m[1].replace("・", "，"));
   const when = est && o.deadline
     ? isLapsed(o) ? `<span class="r-when est"><b>未公告</b><small>推估 ${fmtMD(o.deadline)} 已過</small></span>` : `<span class="r-when est"><b>${+o.deadline.slice(5, 7)} 月</b><small>約 ${fmtMD(o.deadline)} 截止</small></span>`
     : `<span class="r-when ${di.cls}"><b>${di.num}<i>${di.unit}</i></b><small>${di.date}</small></span>`;
@@ -508,7 +457,7 @@ function pane(o) {
       ${sec("得到什麼", `${(o.gives || []).length ? `<div class="pn-gives">${givesHtml(o)}</div>` : ""}<p>${esc(o.offers)}</p>`)}
       ${sec("要注意", mk.length ? `<ul class="mk">${mk.map(([lv, t]) => `<li class="mk-${lv}">${esc(t)}</li>`).join("")}</ul>` : "")}
       ${sec("資格", `<p>${esc(o.eligibility)}</p>${o.twNote ? `<p class="twnote">${esc(o.twNote)}</p>` : ""}`)}
-      ${sec("要交", reqs + limitChecks(o))}
+      ${sec("要交", reqs)}
       ${sec("費用", `<p>${feeText(o)}</p>`)}
       ${sec("時間", `<ul class="pn-time">
         ${o.deadline ? `<li><span>截止</span>${due || (o.status === "estimated" ? `約 ${fmtFull(o.deadline)}` : `${fmtDate(o.deadline)}，官網沒寫幾點`)}</li>` : ""}
@@ -516,10 +465,7 @@ function pane(o) {
         ${o.results ? `<li><span>公布</span>${ym(o.results)}</li>` : ""}
         ${o.periodFrom ? `<li><span>活動</span>${esc(periodText(o).replace(/^活動 /, ""))}</li>` : ""}
       </ul>`)}
-      ${sec("補助", fs.length ? `<p class="hint">錄取後可以拿去申請經費</p><ul class="pn-funds">${fs.map(x => {
-        const later = fundElig(x, P()).some(e => e[0] === "later");
-        return `<li${later ? ` class="later"` : ""}><button data-open="${x.id}">${countryOf(x)[0]} ${esc(x.title)}</button><small>${later ? "畢業後，" : ""}${nextLabel(x)}</small></li>`;
-      }).join("")}</ul>` : "")}
+      ${sec("補助", fs.length ? `<p class="hint">錄取後可以拿去申請經費</p><ul class="pn-funds">${fs.map(x => `<li><button data-open="${x.id}">${countryOf(x)[0]} ${esc(x.title)}</button><small>${nextLabel(x)}</small></li>`).join("")}</ul>` : "")}
       <p class="pn-foot">${[o.added ? `加入 ${fmtMD(o.added)}` : "", via ? `從${esc(srcShort(via))}找到` : "", o.checked ? (isStale(o) ? `<b class="chk old">上次核對 ${fmtMD(o.checked)}，投件前先看官網</b>` : `核對 ${fmtMD(o.checked)}`) : ""].filter(Boolean).map(x => `<span>${x}</span>`).join("")}</p>
     </div>
   </article>`;
@@ -569,7 +515,7 @@ function card(o, opts = {}) {
         <summary>資格、要交的資料、費用</summary>
         <dl class="facts">
           <dt>資格</dt><dd>${esc(o.eligibility)}${o.twNote ? `<div class="twnote">${esc(o.twNote)}</div>` : ""}</dd>
-          <dt>要交</dt><dd class="req">${reqs}${limitChecks(o)}</dd>
+          <dt>要交</dt><dd class="req">${reqs}</dd>
           <dt>費用</dt><dd>${feeText(o)}</dd>
           ${p ? `<dt>準備</dt><dd>依要交的資料估計提前 ${p.lead} 天開始（${fmtD(p.start)}）</dd>` : ""}
         </dl>
@@ -599,7 +545,7 @@ function amountTWD(f) {
   return Math.round(f.amountMax * FX[f.amountCurrency]);
 }
 function fundEligTags(f) {
-  const tags = fundElig(f, P()).map(([c, l]) => `<span class="elig-tag e-${c}" title="${esc(f.twNote || "")}">${l}</span>`);
+  const tags = fundElig(f).map(([c, l]) => `<span class="elig-tag e-${c}" title="${esc(f.twNote || "")}">${l}</span>`);
   if ((f.twEligible || "yes") === "yes") tags.unshift(`<span class="elig-tag e-ok">🇹🇼 台灣籍可申請</span>`);
   return tags.join("");
 }
@@ -664,9 +610,9 @@ function fundPane(f) {
 function fundRow(f) {
   const di = fundWhen(f);
   const [flag, cname] = countryOf(f);
-  const el = fundElig(f, P()).filter(e => e[0] !== "fine").map(e => e[1]);
+  const el = fundElig(f).map(e => e[1]);
   return `
-  <div class="ri fundrow${f.status === "estimated" ? " est" : ""}${state.view === "fund" && state.selFund === f.id ? " sel" : ""}" data-sel="${f.id}" tabindex="0">
+  <div class="ri fundrow${f.status === "estimated" ? " est" : ""}${state.view === "fund" && state.selBy.fund === f.id ? " sel" : ""}" data-sel="${f.id}" tabindex="0">
     <span class="r-when ${di.cls}"><b>${di.num}<i>${di.unit}</i></b><small>${di.date}</small></span>
     <span class="r-ctry r-${f.region}"><span class="cf">${flag}</span><span class="cn">${esc(cname)}</span></span>
     <span class="r-main"><span class="r-title">${esc(f.title)}</span>${badges(f)}<span class="r-sub"><span>補助</span><span class="r-place">${esc(f.amount)}</span>${el.length ? `<span class="r-mk">${esc(el.join("、").replace("・", "，"))}</span>` : ""}</span></span>
@@ -675,7 +621,7 @@ function fundRow(f) {
 }
 const drawRow = o => o.isFund ? fundRow(o) : row(o);
 const modeOk = o => { const m = state.filters.for; return m === "all" || o.for.includes(m); };
-const canNow = f => !fundElig(f, P()).some(e => e[0] === "bad" || e[0] === "later");
+const canNow = f => (f.twEligible || "yes") === "yes";
 function fundList() {
   const ff = state.fundF;
   return funds.filter(f => !isHidden(f) && modeOk(f))
@@ -693,16 +639,16 @@ function renderFund() {
   const sec = (t, arr, hint) => arr.length
     ? `<h2 class="grp">${t}<span class="n">${arr.length}</span></h2>${hint ? `<p class="hint">${hint}</p>` : ""}<div class="rows">${arr.map(fundRow).join("")}</div>` : "";
   const ordered = [...open, ...roll, ...est, ...past];
-  if (!ordered.some(f => f.id === state.selFund)) state.selFund = ordered[0]?.id || null;
+  if (!ordered.some(f => f.id === state.selBy.fund)) state.selBy.fund = ordered[0]?.id || null;
   const body = sec("收件中", open) + sec("隨時可申請", roll) + sec("還沒公告", est, "日期依上一期推估。") +
     (past.length ? `<details class="expired"><summary>已截止（${past.length}）</summary><div class="rows">${past.map(fundRow).join("")}</div></details>` : "");
   document.getElementById("viewFund").innerHTML = `
     <div class="fundbar">
       <div class="seg" role="group" aria-label="出資來源">${SRC.map(([v, l]) => `<button data-fsrc="${v}" class="${ff.src === v ? "on" : ""}">${l}</button>`).join("")}</div>
       <select id="fundUse" aria-label="用途"><option value="all">全部用途</option>${Object.entries(USES).map(([v, l]) => `<option value="${v}"${ff.use === v ? " selected" : ""}>${l}</option>`).join("")}</select>
-      <label class="toggle"><input type="checkbox" id="fundMine"${ff.mine ? " checked" : ""}> 只看我現在就能申請的</label>
+      <label class="toggle"><input type="checkbox" id="fundMine"${ff.mine ? " checked" : ""}> 只看台灣籍可直接申請</label>
     </div>
-    ${body ? `<div class="split"><div class="lcol">${body}</div><aside class="rcol">${fundPane(byId[state.selFund])}</aside></div>` : `<div class="empty"><p>沒有符合條件的補助。</p><button class="btn ghost" type="button" data-clear="fund">清除補助篩選</button></div>`}`;
+    ${body ? `<div class="split"><div class="lcol">${body}</div><aside class="rcol">${fundPane(byId[state.selBy.fund])}</aside></div>` : `<div class="empty"><p>沒有符合條件的補助。</p><button class="btn ghost" type="button" data-clear="fund">清除補助篩選</button></div>`}`;
 }
 
 // ───── 這週要知道 ─────
@@ -718,18 +664,6 @@ function weekNotes() {
   if (letters.length) out.push(["warn", `<b>要推薦信</b>${nl(letters[0])} ${fmtMD(letters[0].deadline)} 截止，現在就聯絡推薦人${letters.length > 1 ? `（另有 ${letters.length - 1} 件）` : ""}`]);
   const tf = funds.filter(f => isLive(f) && f.country === "TW" && !isHidden(f) && daysTo(f) <= 45).sort((a, b) => a.deadline.localeCompare(b.deadline));
   if (tf.length) out.push(["fund", `<b>補助收件中</b>${nl(tf[0])} ${fmtMD(tf[0].deadline)} 截止${tf.length > 1 ? `，接著還有 ${tf.length - 1} 項` : ""}`]);
-  const miss = [me.residence !== "tw" && !me.moveMonth ? "預計回台月份" : "", !me.birthYear ? "出生年" : ""].filter(Boolean);
-  if (miss.length) {
-    const ages = data.filter(o => (isLive(o) || o.status === "estimated") && !isHidden(o) && ageRule(o)).length;
-    out.push(["info", `<b>先填${miss.join("和")}</b>${!me.birthYear && ages ? `有 ${ages} 件限制年齡，` : ""}填了會直接標出哪些你不能投 <button class="nl" data-goview="me">去設定</button>`]);
-  }
-  if (["nl", "eu"].includes(me.residence)) {
-    if (me.moveMonth) {
-      const left = [...data, ...funds].filter(o => (o.twEligible === "eu" || (o.twEligible === "nl" && me.residence === "nl")) && !isHidden(o) && (isLive(o) || o.status === "rolling") && !afterMove(o, me))
-        .sort((a, b) => (a.deadline || "9999").localeCompare(b.deadline || "9999"));
-      if (left.length) out.push(["info", `<b>回台前還能申請</b>${me.residence === "nl" ? "荷蘭與歐洲" : "歐洲"}居住限定 ${left.length} 項，最近的是 ${nl(left[0])}`]);
-    }
-  }
   const nw = [...data, ...funds].filter(o => isUnseen(o) && !isHidden(o));
   if (nw.length) {
     const asia = nw.filter(primary).length;
@@ -746,6 +680,18 @@ function notesHtml() {
 
 // ───── 清單 ─────
 const ymNow = () => { const t = startOfToday(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}`; };
+// 照換算後的截止時刻排，官網沒寫幾點的當那天結束
+const dueKey = o => { const t = dueInstant(o); if (t) return +t; if (!o.deadline) return Infinity; const d = parseDate(o.deadline); d.setDate(d.getDate() + 1); return +d; };
+const colHead = `<div class="colh" aria-hidden="true"><span class="r-when">截止</span><span class="ch-c">國家</span><span class="r-main">徵件</span><span class="r-gives">會得到</span><span class="r-fee">報名費</span><span class="ch-t"></span></div>`;
+const colHeadPic = `<div class="colh" aria-hidden="true"><span class="r-when">截止</span><span class="r-main">徵件</span><span class="r-fee">報名費</span></div>`;
+// 左邊清單、右邊詳細資料，清單、補助、最近新增、Picter 都用這個
+function splitHtml(left, ids) {
+  const v = state.view;
+  if (!ids.includes(state.selBy[v])) state.selBy[v] = ids[0] ?? null;
+  return `<div class="split"><div class="lcol">${left}</div><aside class="rcol">${paneHtml(state.selBy[v])}</aside></div>`;
+}
+const markSel = v => document.querySelector(`#${SPLIT[v]} .lcol [data-sel="${CSS.escape(state.selBy[v] || "")}"]`)?.classList.add("sel");
+const tabSeg = (name, cur, tabs) => `<div class="phase" role="group">${tabs.map(([k, l, n, red]) => `<button data-tab="${name}:${k}" aria-pressed="${cur === k}" class="${cur === k ? "on" : ""}">${l}<small${red && n ? ` class="hot"` : ""}>${n}</small></button>`).join("")}</div>`;
 function listGroups() {
   const past = data.filter(isPast).filter(o => matches(o)).sort((a, b) => b.deadline.localeCompare(a.deadline));
   if (state.phase === "est") {
@@ -763,32 +709,26 @@ function listGroups() {
   }
   const live = data.filter(isLive).filter(o => matches(o));
   if (state.sort === "fit") return { groups: [["依優先度", live.sort((a, b) => fit(b).s - fit(a).s || a.deadline.localeCompare(b.deadline))]], past };
-  live.sort((a, b) => a.deadline.localeCompare(b.deadline) || primary(b) - primary(a) || b.prestige - a.prestige);
+  live.sort((a, b) => dueKey(a) - dueKey(b) || primary(b) - primary(a) || b.prestige - a.prestige);
   return {
     groups: [
       ["7 天內截止", live.filter(o => daysTo(o) <= 7)],
       ["30 天內截止", live.filter(o => { const d = daysTo(o); return d > 7 && d <= 30; })],
-      ["之後", live.filter(o => daysTo(o) > 30)]
+      ["30 天以後", live.filter(o => daysTo(o) > 30)]
     ], past
   };
 }
 
 function renderList() {
   const lg = listGroups(), past = lg.past;
-  const isBad = o => mustKnow(o).some(m => m[0] === "bad");
-  const badItems = [];
-  const groups = lg.groups.map(([n, items, h]) => {
-    const keep = [];
-    for (const o of items) (isBad(o) ? badItems : keep).push(o);
-    return [n, keep, h];
-  }).filter(g => g[1].length);
+  const groups = lg.groups.filter(g => g[1].length);
   const full = state.density === "full";
   const sec = gs => gs.map(([name, items, hint]) =>
     `<h2 class="grp">${name}<span class="n">${items.length}</span></h2>${hint ? `<p class="hint">${hint}</p>` : ""}
      <div class="${full ? "cards" : "rows"}">${items.map(o => full ? card(o, { open: true, expand: false }) : row(o)).join("")}</div>`).join("");
   const count = gs => gs.reduce((a, g) => a + g[1].length, 0);
   // 收件中才分台灣亞洲與其他；還沒開放的照月份排，同月份台灣亞洲在前
-  const tiered = P().asiaFirst !== false && state.filters.region === "all" && state.phase === "open" && state.sort === "date";
+  const tiered = state.filters.region === "all" && state.phase === "open" && state.sort === "date";
   let html, first;
   if (tiered) {
     const split = fn => groups.map(([n, items, h]) => [n, items.filter(fn), h]).filter(g => g[1].length);
@@ -801,17 +741,16 @@ function renderList() {
     html = sec(groups);
   }
   if (!groups.length) html = emptyHtml();
-  if (badItems.length) html += `<details class="expired"><summary>條件不符（${badItems.length}）</summary><p class="hint">年齡、居住地或回台時間不符合的項目。</p><div class="rows">${badItems.map(o => row(o)).join("")}</div></details>`;
   if (past.length) html += `<details class="expired"><summary>已截止（${past.length}）</summary><div class="rows">${past.map(o => row(o, { past: true })).join("")}</div></details>`;
   const hiddenN = P().hidden.length;
   if (hiddenN) html += `<p class="hint hidden-note">已隱藏 ${hiddenN} 筆，可到「設定」找回。</p>`;
   const notes = state.phase === "open" ? notesHtml() : "";
 
   if (full) { document.getElementById("viewList").innerHTML = notes + `<div class="fulllist">${html}</div>`; return; }
-  const shown = new Set([...groups.flatMap(g => g[1]), ...badItems, ...past].map(o => o.id));
+  const shown = new Set([...groups.flatMap(g => g[1]), ...past].map(o => o.id));
   if (!shown.has(state.selected)) state.selected = first ? first.id : null;
   document.getElementById("viewList").innerHTML = notes +
-    `<div class="split"><div class="lcol">${html}</div><aside class="rcol">${paneHtml(state.selected)}</aside></div>`;
+    `<div class="split"><div class="lcol">${groups.length ? colHead : ""}${html}</div><aside class="rcol">${paneHtml(state.selected)}</aside></div>`;
   document.querySelector(`#viewList .lcol [data-sel="${state.selected}"]`)?.classList.add("sel");
 }
 const filtered = () => !!state.q || Object.entries(BLANK_FILTERS).some(([k, v]) => k !== "for" && state.filters[k] !== v);
@@ -822,13 +761,15 @@ function emptyHtml() {
     ${filtered() ? `<button class="btn ghost" type="button" data-clear="list">清除搜尋與篩選</button>` : ""}</div>`;
 }
 function paneHtml(id) {
+  if (String(id).startsWith("pic:")) return picPane(picterRows().find(x => "pic:" + x.id === id));
   const o = byId[id];
   if (!o) return `<p class="empty">點左邊任一筆，詳細資料會顯示在這裡。</p>`;
   return o.isFund ? fundPane(o) : pane(o);
 }
-const curPane = () => wide.matches && ["list", "fund"].includes(state.view) ? document.querySelector(state.view === "list" ? "#viewList .rcol" : "#viewFund .rcol") : null;
+const SPLIT = { list: "viewList", fund: "viewFund", week: "viewWeek", picter: "viewPicter" };
+const curPane = () => wide.matches && SPLIT[state.view] ? document.querySelector(`#${SPLIT[state.view]} .rcol`) : null;
 function select(id) {
-  if (state.view === "fund") state.selFund = id; else state.selected = id;
+  if (state.view === "list" || state.view === "cal") state.selected = id; else state.selBy[state.view] = id;
   const inList = state.density === "full" && state.view === "list" && document.querySelector(`.fulllist [data-card="${id}"]`);
   if (inList) {
     inList.scrollIntoView({ block: "start" }); window.scrollBy(0, -(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--bar-h")) || 0) - 50);
@@ -847,7 +788,7 @@ function step(dir) {
   const rows = [...side.parentElement.querySelectorAll(".lcol [data-sel]")].filter(el => el.offsetParent);
   const i = rows.findIndex(el => el.classList.contains("sel")), next = rows[Math.max(0, Math.min(rows.length - 1, i + dir))];
   if (!next) return false;
-  select(next.dataset.sel); next.scrollIntoView({ block: "nearest" });
+  select(next.dataset.sel); if (rows.includes(document.activeElement)) next.focus({ preventScroll: true }); next.scrollIntoView({ block: "nearest" });
   const top = next.getBoundingClientRect().top - document.getElementById("bar").offsetHeight - 44; if (top < 0) window.scrollBy(0, top);
   return true;
 }
@@ -973,24 +914,6 @@ function budgetHtml() {
     · 已核定補助 <b class="ok">NT$${fmtNum(b.grant)}</b> · ${b.fee + b.cost === 0 ? `<span class="muted">還沒填花費</span>` : b.gap > 0 ? `還差 <b class="gap">NT$${fmtNum(b.gap)}</b>` : `<b class="ok">補助已足夠</b>`}
     <span class="fxnote">在下面每張卡填「預估自付花費」，補助核定後在補助卡填「已核定補助」。匯率 ${self.FX_DATE || ""}：€1 ≈ NT$${FX.EUR}、$1 ≈ NT$${FX.USD}、¥1 ≈ NT$${FX.JPY}</span>`;
 }
-function materialsFor(o) {
-  const m = P().materials, t = (o.requirements || []).join(" ");
-  if (!t) return null;
-  const zh = /中文|中英/.test(t) || (o.region === "tw" && !/英文/.test(t));
-  const en = /英文|中英|English/i.test(t) || o.region !== "tw";
-  const need = [];
-  if (/簡介|bio/i.test(t)) { if (en) need.push(["bioEn", "英文簡介"]); if (zh) need.push(["bioZh", "中文簡介"]); }
-  if (/自述|陳述|statement|論述/i.test(t)) { if (en) need.push(["statementEn", "英文自述"]); if (zh) need.push(["statementZh", "中文自述"]); }
-  if (/簡歷|CV|履歷/i.test(t)) need.push(["cv", "簡歷"]);
-  if (/作品集|portfolio|作品圖|圖檔|JPEG|張|作品照片/i.test(t)) need.push(["portfolio", "作品集"]);
-  const extra = [];
-  if (/計畫|提案|企劃/.test(t)) extra.push("計畫書要另外寫");
-  if (mkRules(o).some(m => m[1] === "要推薦信")) extra.push("推薦信要找人");
-  if (/預算/.test(t)) extra.push("預算表要另外做");
-  if (!need.length && !extra.length) return null;
-  return `<div class="mat-need"><span class="ml">素材</span>${need.map(([k, l]) => (m[k] || "").trim()
-    ? `<span class="mn ok">${l} 已存</span>` : `<span class="mn miss">${l} 還沒存</span>`).join("")}${extra.map(x => `<span class="mn todo">${x}</span>`).join("")}</div>`;
-}
 function trackCard(id, t, o) {
   const src = o || { ...t.snap, region: t.snap?.region || "global", requirements: [], for: [] };
   const reqs = (o && o.requirements) || [];
@@ -1015,8 +938,6 @@ function trackCard(id, t, o) {
       ${o && dueText(o) ? `<div class="due">截止 ${dueText(o)}</div>` : ""}
       ${reqs.length ? `<div class="progress"><span style="width:${Math.round(n / reqs.length * 100)}%"></span></div><div class="meta">已準備 ${n} / ${reqs.length}</div>` : ""}
       ${reqs.length ? `<ul class="check">${reqs.map(r => `<li><label><input type="checkbox" data-check="${id}" value="${esc(r)}"${done.has(r) ? " checked" : ""}> <span>${esc(r)}</span></label></li>`).join("")}</ul>` : `<p class="req-missing">${esc((o && o.reqNote) || "需求清單見官網")}</p>`}
-      ${o ? materialsFor(o) || "" : ""}
-      ${o ? limitChecks(o) : ""}
       ${o && !o.isFund ? `<label class="money">預估自付花費 NT$ <input type="number" min="0" step="1000" data-cost="${id}" value="${t.cost ?? ""}" placeholder="${o.selfFunded && FX[o.costCurrency] ? `駐村每月約 ${fmtNum(Math.round(o.costAmount * FX[o.costCurrency]))} 起` : "機票、住宿、製作"}"></label>` : ""}
       ${o && o.isFund ? `<label class="money">已核定補助 NT$ <input type="number" min="0" step="1000" data-grant="${id}" value="${t.grant ?? ""}" placeholder="核定後填入"></label>` : ""}
       ${showResult ? `<div class="record"><select data-result="${id}">${resultOpts}</select>
@@ -1039,22 +960,26 @@ function renderWeek() {
   w.unseen.forEach(o => sessionNew.add(o.id));
   const byDate = {};
   for (const o of w.added) (byDate[o.added] ||= []).push(o);
-  const order = (a, b) => primary(b) - primary(a) || (a.deadline || "9999").localeCompare(b.deadline || "9999");
-  const one = d => {
-    const list = byDate[d].sort(order);
-    const fresh = list.filter(o => sessionNew.has(o.id)).length;
-    return `<h2 class="grp">${fmtDate(d)} 加入<span class="n">${list.length}${fresh ? `，${fresh} 件你還沒看過` : ""}</span></h2>
-      <div class="rows">${list.map(drawRow).join("")}</div>`;
-  };
-  const days = Object.keys(byDate).sort().reverse(), recent = days.filter(d => within(d, 14) || byDate[d].some(o => sessionNew.has(o.id))), older = days.filter(d => !recent.includes(d));
-  const olderN = older.reduce((a, d) => a + byDate[d].length, 0);
-  const groups = recent.map(one).join("") + (older.length ? `<details class="expired"><summary>兩週以前加入的（${olderN}）</summary>${older.map(one).join("")}</details>` : "");
+  const order = (a, b) => sessionNew.has(b.id) - sessionNew.has(a.id) || primary(b) - primary(a) || dueKey(a) - dueKey(b);
+  const days = Object.keys(byDate).sort().reverse(), ids = [];
+  for (const d of days) byDate[d].sort(order);
+  const one = d => { ids.push(...byDate[d].map(o => o.id)); return `<h2 class="grp">${fmtDate(d)} 加入<span class="n">${byDate[d].length}</span></h2><div class="rows">${byDate[d].map(drawRow).join("")}</div>`; };
+  const recent = days.filter(d => within(d, 14) || byDate[d].some(o => sessionNew.has(o.id))), older = days.filter(d => !recent.includes(d));
+  let left;
+  if (state.weekTab === "changed") {
+    ids.push(...w.changed.map(o => o.id));
+    left = w.changed.length ? `<h2 class="grp">最近 30 天改過日期或條件<span class="n">${w.changed.length}</span></h2><div class="rows">${w.changed.map(drawRow).join("")}</div>` : `<p class="empty">最近 30 天沒有項目更動。</p>`;
+  } else {
+    left = recent.map(one).join("") || `<p class="empty">最近兩週沒有新增項目。</p>`;
+    if (older.length) left += `<details class="expired"><summary>兩週以前加入的（${older.reduce((a, d) => a + byDate[d].length, 0)}）</summary>${older.map(one).join("")}</details>`;
+  }
+  const fresh = w.added.filter(o => sessionNew.has(o.id)).length;
   const stale = self.DATA_UPDATED ? -daysLeft(self.DATA_UPDATED) : 0;
   document.getElementById("viewWeek").innerHTML =
-    `<p class="hint">最新的在最上面，標「新」的是你還沒在這頁看過的。資料更新到 ${self.DATA_UPDATED ? fmtDate(self.DATA_UPDATED) : "未知"}。</p>` +
-    (stale > 8 ? `<p class="stale">資料已經 ${stale} 天沒更新，每週排程可能沒跑。到 Claude 說「更新徵件雷達」就會補上。</p>` : "") +
-    (groups || `<p class="empty">最近 60 天沒有新增項目。</p>`) +
-    (w.changed.length ? `<h2 class="grp">最近 30 天有更動<span class="n">${w.changed.length}</span></h2><div class="rows">${w.changed.map(drawRow).join("")}</div>` : "");
+    `<h2 class="sr">最近新增</h2><div class="vbar">${tabSeg("week", state.weekTab, [["added", "新增的", w.added.length], ["changed", "有更動的", w.changed.length]])}
+      <span class="hint">${fresh ? `<b class="hotx">${fresh} 件你還沒看過</b>，標「新」並排在最上面。` : ""}資料更新到 ${self.DATA_UPDATED ? fmtDate(self.DATA_UPDATED) : "未知"}</span></div>` +
+    (stale > 8 ? `<p class="stale">資料已經 ${stale} 天沒更新，每週排程可能沒跑。</p>` : "") + splitHtml(colHead + left, ids);
+  markSel("week");
   // 看過了：記下來，下次不再算新的
   if (w.unseen.length) {
     P().seen = [...new Set([...(P().seen || []), ...w.unseen.map(o => o.id)])];
@@ -1206,57 +1131,29 @@ function renderReview() {
   document.getElementById("sourcesBody").innerHTML = sourcesHtml();
 }
 
-// ───── 設定與素材 ─────
+// ───── 設定 ─────
 function renderMe() {
-  const p = P(), m = p.materials;
-  const field = (k, label, hint, rows = 5) => `
-    <label class="mat"><span class="ml">${label}<span class="cnt" data-count="${k}"></span></span>
-      <textarea data-mat="${k}" rows="${rows}" placeholder="${esc(hint)}">${esc(m[k])}</textarea></label>`;
+  const p = P();
   const hidden = p.hidden.map(id => byId[id]).filter(Boolean);
   document.getElementById("viewMe").innerHTML = `
     <h2>更新</h2>
     <div id="updates"></div>
-    <h2>條件</h2>
-    <p class="hint">用來判斷資格、年齡限制與「優先」，只存在這台電腦。住在國外的話，填預計回台月份，荷蘭與歐洲居住限定的項目會標出回台前或回台後截止。</p>
-    <div class="prof">
-      <label>居住地 <select data-prof="residence">${RESIDENCE.map(([v, l]) => `<option value="${v}"${p.residence === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
-      <label${p.residence === "tw" ? " hidden" : ""}>預計回台灣 <input type="month" data-prof="moveMonth" value="${esc(p.moveMonth || "")}"></label>
-      <label>出生年 <input type="number" min="1940" max="2010" data-prof="birthYear" value="${esc(p.birthYear || "")}" placeholder="選填" style="width:6em"></label>
-      <label class="toggle"><input type="checkbox" data-prof="student"${p.student ? " checked" : ""}> 目前在學</label>
-      <label title="要寄實體書或作品的徵件，會用這兩個數字倒推最晚哪天要開始印、哪天要寄出">寄件要幾天 <input type="number" data-prof="shipDays" min="0" max="180" value="${esc(p.shipDays || "")}" placeholder="選填"></label>
-      <label>印製要幾天 <input type="number" data-prof="printDays" min="0" max="180" value="${esc(p.printDays || "")}" placeholder="選填"></label>
-      <label>在學階段 <select data-prof="studentLevel">${[["unknown","還沒填"],["bachelor","學士或以下"],["master","碩士"],["phd","博士生"],["candidate","博士候選人"]].map(([v,n])=>`<option value="${v}" ${p.studentLevel===v?"selected":""}>${n}</option>`).join("")}</select></label>
-      <label class="toggle"><input type="checkbox" data-prof="asiaFirst"${p.asiaFirst !== false ? " checked" : ""}> 台灣亞洲排前面</label>
-      <label class="toggle"><input type="checkbox" data-prof="photobook"${p.photobook ? " checked" : ""}> 有攝影書計畫</label>
-    </div>
-    <details class="how"><summary>「優先」怎麼算</summary><p>加分：台灣籍能直接申請、在台灣或亞洲、有經費、包住宿與旅費、可以展出或出版、國際知名。扣分：要報名費、要自費、要機構提名、資格待確認。前段才會標「優先」，其他不標。滑鼠停在標籤上會看到理由。</p></details>
     <h2>通知</h2>
     <div class="prof">
       <label class="toggle"><input type="checkbox" id="notifyToggle"${state.notify ? " checked" : ""}> 追蹤中的項目在「該開始準備」與截止前 3 天跳出桌面通知</label>
       <label class="toggle"><input type="checkbox" id="notifyNewToggle"${state.notifyNew ? " checked" : ""}> 每週更新後，有「優先」的新機會或新補助時通知</label>
       <label class="toggle"><input type="checkbox" id="notifyUpdateToggle"${upd.notify !== false ? " checked" : ""}> 自動更新後，通知我改了什麼</label>
     </div>
+    <details class="how"><summary>「優先」怎麼算</summary><p>加分：台灣籍能直接申請、在台灣或亞洲、有經費、包住宿與旅費、可以展出或出版、國際知名。扣分：要報名費、要自費、要機構提名、限居住歐洲、資格待確認。前段才會標「優先」，其他不標。滑鼠停在標籤上會看到理由。</p></details>
     <h2>資料備份與還原</h2>
-    <p class="hint">完整備份追蹤清單、個人條件、常用素材、隱藏項目、線索、機構的標記與筆記、掃描紀錄。更換擴充功能資料夾或重新安裝前，先下載備份。</p>
+    <p class="hint">完整備份追蹤清單、隱藏項目、線索、機構的標記與筆記、掃描紀錄。更換擴充功能資料夾或重新安裝前，先下載備份。</p>
     <div class="backup-tools">
       <button class="btn" type="button" data-backup-export>下載完整備份 JSON</button>
       <button class="btn ghost" type="button" data-backup-import>從備份還原</button>
       <input type="file" id="backupFile" accept="application/json,.json" hidden>
     </div>
-    <h2>常用素材</h2>
-    <p class="hint">貼上簡介與自述，卡片裡會自動對照字數上限。字元數含空格。</p>
-    <div class="mats">
-      ${field("bioEn", "英文簡介 Bio", "第三人稱英文簡介", 4)}
-      ${field("bioZh", "中文簡介", "第三人稱中文簡介", 4)}
-      ${field("statementEn", "英文自述 Statement", "目前主要計畫的英文自述", 7)}
-      ${field("statementZh", "中文自述", "", 7)}
-      ${field("portfolio", "作品集連結", "https://…", 1)}
-      ${field("cv", "簡歷備註（檔名、更新日期）", "CV_2026-11.pdf，中英各一", 2)}
-    </div>
-    ${limitOverview()}
     <h2>已隱藏<span class="n">${hidden.length}</span></h2>
     ${hidden.length ? `<div class="rows">${hidden.map(o => `<div class="ri hiddenrow"><span class="r-ctry r-${o.region}"><span class="cf">${countryOf(o)[0]}</span><span class="cn">${esc(countryOf(o)[1])}</span></span><span class="r-main"><span class="r-title">${esc(o.title)}</span><span class="r-sub">${o.deadline ? fmtFull(o.deadline) : ""}</span></span><button class="link" data-hide="${o.id}">取消隱藏</button></div>`).join("")}</div>` : `<p class="hint">沒有隱藏的項目。</p>`}`;
-  updateCounts();
   renderUpdates();
 }
 // 資料來源：每週資料維護時依此清單人工／批次查核
@@ -1328,19 +1225,6 @@ function sourcesHtml() {
     </details>
     <details class="how"><summary>掃描會做什麼、不會做什麼</summary><p>只讀你授權的這幾個網域的公開頁面、RSS 和少量站內頁。不用你的登入狀態、不送出表單、不繞過驗證。Chrome 關著時不會執行。備份檔不含網站授權，還原後要重新授權。</p></details>
   </section>`;
-}
-
-function limitOverview() {
-  const rows = data.filter(o => isLive(o) || o.status === "estimated").map(o => ({ o, html: limitChecks(o) })).filter(x => x.html);
-  if (!rows.length) return "";
-  return `<h2>字數對照</h2>${rows.map(({ o, html }) => `<div class="lim-row"><a href="${esc(o.url)}" target="_blank" rel="noopener">${countryOf(o)[0]} ${esc(o.title)}</a>${html}</div>`).join("")}`;
-}
-function updateCounts() {
-  document.querySelectorAll("[data-count]").forEach(el => {
-    const v = P().materials[el.dataset.count] || "";
-    const words = v.trim() ? v.trim().split(/\s+/).length : 0;
-    el.textContent = v ? `${fmtNum(len(v))} 字元${/[a-z]/i.test(v) ? ` · ${fmtNum(words)} 字` : ""}` : "";
-  });
 }
 
 // ───── 分享與匯出 ─────
@@ -1501,30 +1385,41 @@ function picterRows() {
   }).filter(x => x.status === "upcoming" || !x.due || new Date(x.due).getTime() > now)
     .sort((a, b) => (a.due || a.opens || "9").localeCompare(b.due || b.opens || "9"));
 }
+function picWhen(x) {
+  const t = x.due ? new Date(x.due) : null, op = x.opens ? new Date(x.opens) : null;
+  if (op && op > Date.now()) return { cls: "est", num: "未開放", unit: "", date: `${op.getMonth() + 1}/${op.getDate()} 開放` };
+  if (!t) return { cls: "est", num: "?", unit: "", date: "見 Picter" };
+  const hrs = (t - Date.now()) / 3600000, d = daysLeft(localDay(t));
+  return hrs < 48 ? { cls: "urgent", num: Math.max(0, Math.floor(hrs)), unit: "小時", date: fmtD(t) } : { cls: d <= 7 ? "urgent" : d <= 30 ? "soon" : "", num: d, unit: "天", date: fmtD(t) };
+}
+const picFee = x => ({ Free: `<span class="free">免費</span>`, Variable: "依方案", Voluntary: "自由付費" }[x.fee] || esc(x.fee || "見 Picter"));
+const picState = x => x.radar ? "已收進雷達" : x.skip ? "沒收" : x.fresh ? "Picter 新出現，還沒查核" : "還沒查核";
 function picRow(x) {
-  const t = x.due ? new Date(x.due) : null;
-  let when;
-  if (t) {
-    const hrs = (t - Date.now()) / 3600000;
-    when = hrs < 48 ? { cls: "urgent", num: Math.max(0, Math.floor(hrs)), unit: "小時" }
-      : (d => ({ cls: d <= 7 ? "urgent" : d <= 30 ? "soon" : "", num: d, unit: "天" }))(daysLeft(iso(t)));
-  } else when = { cls: "est", num: "未開", unit: "" };
-  const o = x.radar && byId[x.radar];
-  const sub = [
-    t ? `截止 ${fmtD(t)} ${hm(t)}` : x.opens ? `${fmtD(new Date(x.opens))} ${hm(new Date(x.opens))} 開放` : "日期見 Picter",
-    x.fee ? ({ Free: "免費", Variable: "費用依方案", Voluntary: "自由付費" }[x.fee] || x.fee) : ""
-  ].filter(Boolean).join("　");
-  const side = o ? `<button class="pr-go" data-open="${o.id}">看雷達的資料</button>`
-    : x.skip ? `<span class="pr-skip">沒收：${esc(x.skip)}</span>`
-    : `<span class="pr-new">${x.fresh ? "Picter 新出現" : "還沒查核"}</span>`;
-  return `<div class="pr${o ? " in" : x.skip ? " skip" : " todo"}">
-      <span class="r-when ${when.cls}"><b>${when.num}<i>${when.unit}</i></b></span>
-      <span class="r-main">
-        <a class="r-title" href="${picterUrl(x.id)}" target="_blank" rel="noopener">${esc(x.title)}</a>
-        <span class="r-sub">${o ? `${countryOf(o)[0]} ${o.place.startsWith(countryOf(o)[1]) ? "" : `${esc(countryOf(o)[1])}，`}${esc(o.place)}　` : ""}${sub}</span>
-      </span>
-      ${side}
+  const o = x.radar && byId[x.radar], w = picWhen(x), [flag, cname] = o ? countryOf(o) : [];
+  return `<div class="ri" data-sel="pic:${esc(x.id)}" tabindex="0">
+      <span class="r-when ${w.cls}"><b>${w.num}<i>${w.unit}</i></b><small>${w.date}</small></span>
+      ${o ? `<span class="r-ctry r-${o.region}"><span class="cf">${flag}</span><span class="cn">${esc(cname)}</span></span>` : ""}
+      <span class="r-main"><span class="r-title">${esc(o ? o.title : x.title)}</span>${o ? badges(o) : ""}
+        <span class="r-sub">${o ? `${topTag(o)}<span>${TYPE[o.type] || o.type}</span><span class="r-place">${esc(o.place)}</span>` : `<span class="r-place">${esc(x.skip || picState(x))}</span>`}</span></span>
+      ${o ? `<span class="r-gives">${givesHtml(o)}</span>` : ""}
+      <span class="r-fee">${o ? feeShort(o) : picFee(x)}</span>
+      ${o ? trackBtn(o, true) : ""}
     </div>`;
+}
+function picPane(x) {
+  if (!x) return `<p class="empty">點左邊任一筆，詳細資料會顯示在這裡。</p>`;
+  const o = x.radar && byId[x.radar];
+  const link = `<a class="btn${o ? " ghost" : ""}" href="${picterUrl(x.id)}" target="_blank" rel="noopener">在 Picter 打開</a>`;
+  if (o) return o.source === "picter" ? pane(o) : pane(o).replace('<div class="pn-act">', () => `<div class="pn-act">${link}`);
+  const w = picWhen(x), at = s => { const d = new Date(s); return `${fmtFull(localDay(d))} ${hm(d)}`; };
+  const sec = (t, h) => `<section class="pn-sec"><h4>${t}</h4><div><p>${h}</p></div></section>`;
+  return `<article class="pn"><header class="pn-top r-none"><span class="pn-ctry"><b>${picState(x)}</b><small>Picter 上的資料</small></span>
+      <span class="pn-cd ${w.cls}"><b>${w.num}</b>${w.unit ? `<i>${w.unit}</i>` : ""}<small>${w.date}</small></span></header>
+    <div class="pn-body"><h3 class="pn-title">${esc(x.title)}</h3><div class="pn-act">${link}</div>
+      ${x.skip ? sec("沒收原因", esc(x.skip)) : sec("狀態", "資格、費用和會得到什麼都還沒查。下次每週更新會到主辦方官網核對，符合的就收進雷達。")}
+      ${sec("時間", [x.opens ? `開放 ${at(x.opens)}` : "", x.due ? `截止 ${at(x.due)}` : ""].filter(Boolean).join("<br>") || "見 Picter")}
+      ${sec("費用", picFee(x))}
+    </div></article>`;
 }
 function renderPicter() {
   const pv = state.pic;
@@ -1538,24 +1433,17 @@ function renderPicter() {
     empty: "讀到 Picter 的頁面，但找不到徵件列表，可能改版了。下面先列排程整理的清單。",
     network: "連不到 Picter。下面先列排程整理的清單。"
   }[pv.err];
-  const sec = (h, list, hint, cls = "") => list.length ? `<h2 class="grp">${h}<span class="n">${list.length}</span></h2>${hint ? `<p class="hint">${hint}</p>` : ""}<div class="rows prs ${cls}">${list.map(picRow).join("")}</div>` : "";
+  const tabs = { in: inR, todo, skip };
+  const list = tabs[state.picTab] || inR;
+  const hint = { in: "", todo: "還沒到主辦方官網核對，先看 Picter 的資料。", skip: "運動、自然生態、品牌比賽、付費沙龍或台灣籍不能申請的，點開看原因。" }[state.picTab];
   document.getElementById("viewPicter").innerHTML = `
-    <div class="pic-head">
-      <div>
-        <h2 class="pic-h">Picter 上開放中的徵件</h2>
-        <p class="pic-src">${src}${pv.live && pv.err ? "（這次讀取失敗，顯示上次的結果）" : ""}</p>
-      </div>
-      <div class="pic-act">
-        <button class="btn" data-pic="reload"${pv.loading ? " disabled" : ""}>重新讀取</button>
-        <a class="btn ghost" href="https://submit.picter.com/" target="_blank" rel="noopener">打開 Picter</a>
-      </div>
-    </div>
+    <h2 class="sr">Picter 上開放中的徵件</h2><div class="vbar">${tabSeg("pic", state.picTab, [["in", "已收進雷達", inR.length], ["todo", "還沒查核", todo.length, true], ["skip", "沒收", skip.length]])}
+      <span class="hint">${src}${pv.live && pv.err ? "（這次讀取失敗，顯示上次的結果）" : ""}</span>
+      <button class="btn ghost" data-pic="reload"${pv.loading ? " disabled" : ""}>重新讀取</button>
+      <a class="btn ghost" href="https://submit.picter.com/" target="_blank" rel="noopener">打開 Picter</a></div>
     ${err ? `<p class="stale">${err}</p>` : ""}
-    <p class="pic-sum">共 ${rows.length} 件：已收進雷達 <b>${inR.length}</b>　沒收 <b>${skip.length}</b>　還沒查核 <b class="todo-n">${todo.length}</b></p>
-    ${sec("還沒查核", todo, "每週排程會逐件到主辦方官網查資格與費用，符合的收進雷達。想先看可以直接點標題到 Picter。")}
-    ${sec("已收進雷達", inR, "點右邊看完整資料、追蹤或加補助。")}
-    ${skip.length ? `<details class="expired"><summary>沒收（${skip.length}）</summary><p class="hint">運動、自然生態、品牌比賽、付費沙龍或台灣籍不能申請的。</p><div class="rows prs">${skip.map(picRow).join("")}</div></details>` : ""}
-    <p class="hint">時間換算成你的時區（${esc(localTz)}）。資格、費用以 Picter 與主辦方頁面為準。</p>`;
+    ${splitHtml((list.length ? state.picTab === "in" ? colHead : colHeadPic : "") + (hint && list.length ? `<p class="hint">${hint}</p>` : "") + (list.length ? `<div class="rows">${list.map(picRow).join("")}</div>` : `<p class="empty">${state.picTab === "todo" ? "都查過了。" : "目前沒有。"}</p>`), list.map(x => "pic:" + x.id))}`;
+  markSel("picter");
   fetchPicter();
 }
 
@@ -1577,7 +1465,7 @@ function render() {
     return `<button data-mode="${k}" aria-pressed="${state.filters.for === k}" class="${state.filters.for === k ? "on" : ""}">${l}<small>${n}</small></button>`;
   }).join("");
   document.getElementById("trackCount").textContent = Object.keys(P().tracked).length || "";
-  document.getElementById("fundCount").textContent = funds.filter(f => !isHidden(f) && modeOk(f) && !blocked(f) && (isLive(f) || f.status === "rolling")).length || "";
+  document.getElementById("fundCount").textContent = funds.filter(f => !isHidden(f) && modeOk(f) && (isLive(f) || f.status === "rolling")).length || "";
   document.getElementById("weekCount").textContent = w.unseen.length || "";
   document.getElementById("reviewCount").textContent = state.inbox.filter(x => x.status === "pending").length || "";
   document.querySelectorAll(".views button").forEach(b => {
@@ -1621,8 +1509,7 @@ function render() {
 }
 
 function openDetail(id) {
-  const o = byId[id];
-  if (!o) return;
+  if (!byId[id] && !String(id).startsWith("pic:")) return;
   document.getElementById("detailBody").innerHTML = `<button class="close" data-close aria-label="關閉">×</button>` + paneHtml(id);
   const dlg = document.getElementById("detail");
   if (!dlg.open) dlg.showModal();
@@ -1751,6 +1638,10 @@ document.addEventListener("click", e => {
       renderReview(); toast("已關閉自動掃描");
     }
     return;
+  }
+  if ((x = q("[data-tab]"))) {
+    const [name, k] = x.dataset.tab.split(":");
+    state[name === "pic" ? "picTab" : "weekTab"] = k; render(); window.scrollTo({ top: 0 }); return;
   }
   if ((x = q("[data-phase]"))) { state.phase = x.dataset.phase; state.selected = null; persist(); render(); window.scrollTo({ top: 0 }); return; }
   if ((x = q("[data-clear]"))) {
@@ -1922,19 +1813,11 @@ document.addEventListener("change", e => {
     el.checked ? set.add(el.value) : set.delete(el.value);
     t.done = [...set]; persist(); render(); return;
   }
-  if (d.prof) {
-    if(["printDays","shipDays"].includes(d.prof)&&el.value)el.value=Math.min(180,Math.max(0,Math.round(+el.value||0)));
-    P()[d.prof] = el.type === "checkbox" ? el.checked : el.value;
-    if(["shipDays","printDays"].includes(d.prof))refreshSnaps();
-    if (d.prof === "residence") { const mv = document.querySelector('[data-prof="moveMonth"]')?.closest("label"); if (mv) mv.hidden = el.value === "tw"; }
-    persist(); toast("已套用"); return;
-  }
 });
 
 document.addEventListener("input", e => {
   const d = e.target.dataset;
   if (e.target.id === "q") { state.q = e.target.value.trim(); state.selected = null; render(); return; }
-  if (d.mat) { P().materials[d.mat] = e.target.value; persist(); updateCounts(); return; }
   if (d.note) { P().tracked[d.note].note = e.target.value; persist(); }
   for (const k of ["cost", "grant"]) if (d[k] !== undefined && P().tracked[d[k]]) {
     const v = e.target.value === "" ? null : Math.max(0, Number(e.target.value) || 0);
@@ -1947,7 +1830,7 @@ document.addEventListener("input", e => {
 new ResizeObserver(() => {
   document.documentElement.style.setProperty("--bar-h", document.getElementById("bar").offsetHeight + "px");
 }).observe(document.getElementById("bar"));
-wide.addEventListener("change", () => ["list", "fund"].includes(state.view) && render());
+wide.addEventListener("change", () => SPLIT[state.view] && render());
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) return;
   if (!["me", "review", "track"].includes(state.view)) render();
@@ -1973,6 +1856,8 @@ try {
 
 // ───── 啟動：讀取設定、舊資料搬家 ─────
 // 存檔裡看不懂的值改回預設，避免清單莫名變空
+// 1.8.2 起不再用個人條件與素材。舊的另外收著，不影響判斷
+const OLD_ME = ["residence", "student", "studentLevel", "photobook", "moveMonth", "birthYear", "asiaFirst", "shipDays", "printDays", "materials"];
 function tidyState() {
   const pick = (v, ok, d) => ok.includes(v) ? v : d, obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
   const f = obj(state.filters);
@@ -1986,11 +1871,6 @@ function tidyState() {
   const ff = obj(state.fundF);
   state.fundF = { src: pick(ff.src, SRC.map(x => x[0]), "all"), use: pick(ff.use, ["all", ...Object.keys(USES)], "all"), mine: ff.mine === true };
   const me = state.me;
-  me.residence = pick(me.residence, RESIDENCE.map(x => x[0]), "tw");
-  for(const k of ["shipDays","printDays"])me[k]=Math.max(0,Math.min(180,Math.round(+me[k]||0)));
-  me.studentLevel=pick(me.studentLevel,["unknown","bachelor","master","phd","candidate"],"unknown");
-  me.moveMonth = /^\d{4}-\d{2}$/.test(me.moveMonth || "") ? me.moveMonth : "";
-  me.birthYear = +me.birthYear >= 1920 && +me.birthYear <= 2015 ? String(me.birthYear) : "";
   me.hidden = Array.isArray(me.hidden) ? me.hidden : [];
   me.tracked = Object.fromEntries(Object.entries(obj(me.tracked)).filter(([id, t]) => t && typeof t === "object" && (byId[id] || t.snap?.title)));
   for (const t of Object.values(me.tracked)) if (!Array.isArray(t.done)) t.done = [];
@@ -2008,18 +1888,15 @@ function tidyState() {
     if (saved.fundF) Object.assign(state.fundF, saved.fundF);
     if (saved.v === 3 && saved.me) {
       Object.assign(state.me, saved.me);
-      state.me.materials = { ...blankMaterials(), ...(saved.me.materials || {}) };
+      const old = Object.fromEntries(OLD_ME.filter(k => k in state.me).map(k => [k, state.me[k]]));
+      if (Object.keys(old).length) { await store.set("radarOldProfile", old); for (const k of OLD_ME) delete state.me[k]; }
     } else if (saved.v === 2 && saved.profiles) {
       // 0.6 版的兩人資料合併
       const yy = saved.profiles.yy || {}, tm = saved.profiles.tammy || {};
-      Object.assign(state.me, { residence: yy.residence ?? "nl", student: yy.student ?? true, photobook: yy.photobook ?? true });
-      state.me.materials = { ...blankMaterials(), ...(yy.materials || {}) };
       state.me.tracked = { ...(tm.tracked || {}), ...(yy.tracked || {}) };
       state.me.hidden = [...new Set([...(yy.hidden || []), ...(tm.hidden || [])])];
     } else {
       // 更早的單人資料
-      if (saved.profile) Object.assign(state.me, { residence: saved.profile.residence ?? "nl", student: saved.profile.student ?? true, photobook: saved.profile.photobook ?? true });
-      if (saved.materials) Object.assign(state.me.materials, saved.materials);
       if (saved.tracked) for (const [id, t] of Object.entries(saved.tracked)) state.me.tracked[ID_MIGRATE[id] || id] = t;
     }
   }

@@ -66,14 +66,14 @@ async function checkNew(d, radar, quiet = false) {
     (!radarEditions[o.id]&&radar?.me?.tracked?.[o.id]?.snap&&sig(radar.me.tracked[o.id].snap)!==sig(o)));
   if(!Array.isArray(radarSeen)||fresh.length||!Object.keys(radarEditions).length)await chrome.storage.local.set({radarSeen:[...new Set([...seen,...items.map(o=>o.id)])],radarEditions:Object.fromEntries(items.map(o=>[o.id,sig(o)]))});
   if(!Array.isArray(radarSeen)||!fresh.length)return;
-  const me = radar?.me || { residence: "tw", student: false, photobook: false, hidden: [] };
+  const me = radar?.me || { hidden: [] };
   const hidden = new Set(me.hidden || []);
   const mode = radar?.filters?.for || "all";
   const opps = d.opportunities.filter(o => fresh.includes(o) && !hidden.has(o.id) && o.status!=="estimated")
     .filter(o => o.status !== "open" || !isOver(o))
-    .filter(o => me.tracked?.[o.id] || fitScore(o, me, mode).level[0] === "hi");
+    .filter(o => me.tracked?.[o.id] || fitScore(o, mode).level[0] === "hi");
   const funds = d.funding.filter(f => fresh.includes(f) && !hidden.has(f.id) && f.status!=="estimated" && (!f.deadline||!isOver(f)))
-    .filter(f => !fundElig(f, me).some(e => e[0] === "bad"));
+    .filter(f => (f.twEligible || "yes") === "yes");
   const titles = [...opps, ...funds].map(o => o.title);
   if (titles.length && !quiet && radar?.notifyNew !== false) {
     const parts = [opps.length ? `${opps.length} 件優先看的機會` : "", funds.length ? `${funds.length} 項補助` : ""].filter(Boolean).join("、");
