@@ -20,7 +20,7 @@ const COUNTRY = {
 };
 const STATUS = [["consider", "考慮中"], ["prepare", "準備中"], ["submitted", "已投件"], ["done", "已有結果"]];
 const RESULT = [["", "結果未定"], ["selected", "入選"], ["shortlist", "入圍・候補"], ["rejected", "未入選"], ["skipped", "最後沒投"]];
-const RESIDENCE = [["nl", "荷蘭"], ["eu", "歐洲其他國家"], ["tw", "台灣"], ["other", "其他"]];
+const RESIDENCE = [["tw", "台灣"], ["nl", "荷蘭"], ["eu", "歐洲其他國家"], ["other", "其他"]];
 const CUR = { EUR: "€", USD: "$", JPY: "¥", TWD: "NT$", GBP: "£", HKD: "HK$" };
 const TZNAME = {
   UTC: "世界標準時間",
@@ -70,7 +70,7 @@ const state = {
   notifyNew: true,
   fundF: { src: "all", use: "all", mine: false },
   pic: { live: null, at: null, err: null, loading: false },
-  me: { residence: "nl", student: true, photobook: true, moveMonth: "", birthYear: "", asiaFirst: true, tracked: {}, hidden: [], materials: blankMaterials() }
+  me: { residence: "tw", student: false, photobook: false, moveMonth: "", birthYear: "", asiaFirst: true, tracked: {}, hidden: [], materials: blankMaterials() }
 };
 const P = () => state.me;
 const VIEWS = ["list", "track", "week", "cal", "fund", "picter", "org", "review", "me"];
@@ -1217,10 +1217,10 @@ function renderMe() {
     <h2>更新</h2>
     <div id="updates"></div>
     <h2>條件</h2>
-    <p class="hint">用來判斷資格、年齡限制與「優先」，只存在這台電腦。填了預計回台月份，荷蘭與歐洲居住限定的項目會標出回台前或回台後截止；回台後把居住地改成台灣。</p>
+    <p class="hint">用來判斷資格、年齡限制與「優先」，只存在這台電腦。住在國外的話，填預計回台月份，荷蘭與歐洲居住限定的項目會標出回台前或回台後截止。</p>
     <div class="prof">
       <label>居住地 <select data-prof="residence">${RESIDENCE.map(([v, l]) => `<option value="${v}"${p.residence === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
-      <label>預計回台灣 <input type="month" data-prof="moveMonth" value="${esc(p.moveMonth || "")}"></label>
+      <label${p.residence === "tw" ? " hidden" : ""}>預計回台灣 <input type="month" data-prof="moveMonth" value="${esc(p.moveMonth || "")}"></label>
       <label>出生年 <input type="number" min="1940" max="2010" data-prof="birthYear" value="${esc(p.birthYear || "")}" placeholder="選填" style="width:6em"></label>
       <label class="toggle"><input type="checkbox" data-prof="student"${p.student ? " checked" : ""}> 目前在學</label>
       <label title="要寄實體書或作品的徵件，會用這兩個數字倒推最晚哪天要開始印、哪天要寄出">寄件要幾天 <input type="number" data-prof="shipDays" min="0" max="180" value="${esc(p.shipDays || "")}" placeholder="選填"></label>
@@ -1926,6 +1926,7 @@ document.addEventListener("change", e => {
     if(["printDays","shipDays"].includes(d.prof)&&el.value)el.value=Math.min(180,Math.max(0,Math.round(+el.value||0)));
     P()[d.prof] = el.type === "checkbox" ? el.checked : el.value;
     if(["shipDays","printDays"].includes(d.prof))refreshSnaps();
+    if (d.prof === "residence") { const mv = document.querySelector('[data-prof="moveMonth"]')?.closest("label"); if (mv) mv.hidden = el.value === "tw"; }
     persist(); toast("已套用"); return;
   }
 });
@@ -1985,7 +1986,7 @@ function tidyState() {
   const ff = obj(state.fundF);
   state.fundF = { src: pick(ff.src, SRC.map(x => x[0]), "all"), use: pick(ff.use, ["all", ...Object.keys(USES)], "all"), mine: ff.mine === true };
   const me = state.me;
-  me.residence = pick(me.residence, RESIDENCE.map(x => x[0]), "nl");
+  me.residence = pick(me.residence, RESIDENCE.map(x => x[0]), "tw");
   for(const k of ["shipDays","printDays"])me[k]=Math.max(0,Math.min(180,Math.round(+me[k]||0)));
   me.studentLevel=pick(me.studentLevel,["unknown","bachelor","master","phd","candidate"],"unknown");
   me.moveMonth = /^\d{4}-\d{2}$/.test(me.moveMonth || "") ? me.moveMonth : "";

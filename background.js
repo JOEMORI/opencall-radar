@@ -66,7 +66,7 @@ async function checkNew(d, radar, quiet = false) {
     (!radarEditions[o.id]&&radar?.me?.tracked?.[o.id]?.snap&&sig(radar.me.tracked[o.id].snap)!==sig(o)));
   if(!Array.isArray(radarSeen)||fresh.length||!Object.keys(radarEditions).length)await chrome.storage.local.set({radarSeen:[...new Set([...seen,...items.map(o=>o.id)])],radarEditions:Object.fromEntries(items.map(o=>[o.id,sig(o)]))});
   if(!Array.isArray(radarSeen)||!fresh.length)return;
-  const me = radar?.me || { residence: "nl", student: true, photobook: true, hidden: [] };
+  const me = radar?.me || { residence: "tw", student: false, photobook: false, hidden: [] };
   const hidden = new Set(me.hidden || []);
   const mode = radar?.filters?.for || "all";
   const opps = d.opportunities.filter(o => fresh.includes(o) && !hidden.has(o.id) && o.status!=="estimated")
