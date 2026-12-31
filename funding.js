@@ -77,7 +77,7 @@ self.FUNDING = [
     },
     "prestige": 3,
     "added": "2026-11-05",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "url": "https://www.ncafroc.org.tw/founding_detail.html?categoryId=culturalExchange",
     "changed": "2026-11-30",
     "changeNote": "已正式公告",
@@ -139,7 +139,7 @@ self.FUNDING = [
     },
     "prestige": 3,
     "added": "2026-11-05",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=55",
     "nat": "tw-res",
     "natNote": "外籍要有永久居留證"
@@ -186,7 +186,7 @@ self.FUNDING = [
     },
     "prestige": 2,
     "added": "2026-11-05",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=64",
     "nat": "tw-res",
     "natNote": "外籍要有永久居留證"
@@ -233,7 +233,7 @@ self.FUNDING = [
     },
     "prestige": 3,
     "added": "2026-11-05",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=61",
     "nat": "tw-res",
     "natNote": "外籍要有永久居留證"
@@ -262,7 +262,7 @@ self.FUNDING = [
     "reqNote": "應備資料見「策展人培力＠美術館專案補助辦法」",
     "prestige": 2,
     "added": "2026-11-05",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=67",
     "opens": "2027-10-01",
     "nat": "tw"
@@ -292,7 +292,7 @@ self.FUNDING = [
     "reqNote": "應備資料見當年度「現象書寫－視覺藝評補助辦法」",
     "prestige": 2,
     "added": "2026-11-05",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=36",
     "nat": "tw-res",
     "natNote": "外籍要有永久居留證"
@@ -334,7 +334,7 @@ self.FUNDING = [
     ],
     "prestige": 3,
     "added": "2026-11-05",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "url": "https://www.mondriaanfonds.nl/en/apply-for-a-grant/grants/artist-start/"
   },
   {
@@ -370,7 +370,7 @@ self.FUNDING = [
     ],
     "prestige": 2,
     "added": "2026-11-05",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "url": "https://www.mondriaanfonds.nl/en/apply-for-a-grant/grants/voucher-international/"
   },
   {
@@ -407,7 +407,7 @@ self.FUNDING = [
     ],
     "prestige": 3,
     "added": "2026-11-05",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "url": "https://www.mondriaanfonds.nl/en/apply-for-a-grant/grants/curator-researcher/"
   },
   {
@@ -594,7 +594,7 @@ self.FUNDING = [
     },
     "prestige": 2,
     "added": "2026-11-05",
-    "checked": "2026-12-14",
+    "checked": "2026-12-28",
     "url": "https://culture.ec.europa.eu/culture-moves-europe/call-for-individual-mobility"
   },
   {

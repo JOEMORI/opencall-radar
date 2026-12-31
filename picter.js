@@ -5,7 +5,7 @@
 //   兩個都空 = 還沒查核，插件會標成「還沒查核」
 // id 是 Picter 網址 quickInfo= 後面那串；due 是 UTC 時間（Picter 列表顯示的就是 UTC）
 // fee 照 Picter 寫：Free / Variable / Voluntary / 金額加幣別
-self.PICTER_CHECKED = "2026-12-24";
+self.PICTER_CHECKED = "2026-12-28";
 self.PICTER = [
   { id: "284bfb95-a4d5-4ec6-96cc-480a9ac7551a", title: "Revela't 2027 Open Call for Projects", due: "2026-12-31T22:59Z", fee: "Variable", status: "open", radar: "revelat" },
   { id: "98d1851e-9fd7-4caf-8d81-4b8f1a77fda4", title: "Share the Experience", due: "2027-01-01T04:59Z", fee: "Free", status: "open", skip: "限美國業餘攝影師，國家公園風景比賽" },

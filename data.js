@@ -13,12 +13,12 @@
 // photocur: true 表示攝影策展（策展人或研究者能投，內容是攝影或影像）
 // checked: 最後一次到主辦方官網核對的日期；via: 發現來源 id
 
-self.DATA_UPDATED = "2026-12-27";
+self.DATA_UPDATED = "2026-12-31";
 
-// 匯率：2026/12/24 臺灣銀行即期買賣中價（16:01 掛牌；MXN 依國際報價約略值）。
+// 匯率：2026/12/28 臺灣銀行即期買賣中價（19:02 掛牌；MXN 依國際報價約略值）。
 // 只用來估報名費高低，畫面一律顯示原幣
-self.FX = {"TWD":1,"EUR":35.32,"USD":33.05,"JPY":0.2041,"GBP":42.22,"HKD":4.216,"MXN":1.67};
-self.FX_DATE = "2026-12-24";
+self.FX = {"TWD":1,"EUR":35.32,"USD":33.05,"JPY":0.2032,"GBP":42.23,"HKD":4.216,"MXN":1.67};
+self.FX_DATE = "2026-12-28";
 
 // 來源監測欄位：tags 代表應篩選的四大領域；scanMethod 是人工更新時的建議查找方式。
 self.SOURCES = [
@@ -43,7 +43,7 @@ self.SOURCES = [
   },
   {
     "id": "artres",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "name": "文化部藝術進駐網 徵件列表",
     "tier": "core",
     "url": "https://artres.moc.gov.tw/zh/calls/list",
@@ -78,7 +78,7 @@ self.SOURCES = [
   },
   {
     "id": "ncaf",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "name": "國藝會 補助",
     "tier": "core",
     "url": "https://www.ncafroc.org.tw/founding_detail.html?sid=62",
@@ -112,7 +112,7 @@ self.SOURCES = [
   },
   {
     "id": "ncpi",
-    "checked": "2026-12-24",
+    "checked": "2026-12-28",
     "name": "國家攝影文化中心",
     "tier": "core",
     "url": "https://ncpi.ntmofa.gov.tw",
@@ -131,7 +131,7 @@ self.SOURCES = [
   },
   {
     "id": "kh-culture",
-    "checked": "2026-12-24",
+    "checked": "2026-12-28",
     "name": "高雄市文化局（藝文獎補助、文化中心展覽檔期）",
     "tier": "core",
     "url": "https://khcc.kcg.gov.tw/",
@@ -148,7 +148,7 @@ self.SOURCES = [
   },
   {
     "id": "artbank",
-    "checked": "2026-12-24",
+    "checked": "2026-12-28",
     "name": "藝術銀行 作品購入徵件",
     "tier": "core",
     "url": "https://artbank.tfaf.org.tw/",
@@ -182,7 +182,7 @@ self.SOURCES = [
   },
   {
     "id": "artit",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "name": "ART iT 公募",
     "tier": "core",
     "url": "https://www.art-it.asia/opencall/",
@@ -199,7 +199,7 @@ self.SOURCES = [
   },
   {
     "id": "airj",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "name": "AIR_J 日本駐村資料庫",
     "tier": "core",
     "url": "https://air-j.info/en/",
@@ -217,7 +217,7 @@ self.SOURCES = [
   },
   {
     "id": "otm-asia",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "name": "On the Move 亞洲區",
     "tier": "core",
     "url": "https://on-the-move.org/regions/asia",
@@ -234,7 +234,7 @@ self.SOURCES = [
   },
   {
     "id": "culture360",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "name": "culture360（ASEF）",
     "tier": "core",
     "url": "https://culture360.asef.org/opportunities/",
@@ -251,7 +251,7 @@ self.SOURCES = [
   },
   {
     "id": "an-asia",
-    "checked": "2026-12-15",
+    "checked": "2026-12-28",
     "name": "Artificial Nouveau 亞洲有補助的駐村與策展",
     "tier": "core",
     "url": "https://www.artificialnouveau.com/smalltools/grants/residencies-asia/",
@@ -268,7 +268,7 @@ self.SOURCES = [
   },
   {
     "id": "picter",
-    "checked": "2026-12-24",
+    "checked": "2026-12-28",
     "name": "Picter 公開列表",
     "tier": "core",
     "url": "https://submit.picter.com/",
@@ -305,7 +305,7 @@ self.SOURCES = [
   },
   {
     "id": "callforcurators",
-    "checked": "2026-12-15",
+    "checked": "2026-12-28",
     "name": "Call For Curators",
     "tier": "rotate",
     "url": "https://callforcurators.com/",
@@ -323,7 +323,7 @@ self.SOURCES = [
   },
   {
     "id": "ikt",
-    "checked": "2026-12-15",
+    "checked": "2026-12-28",
     "name": "IKT Curators' Corner",
     "tier": "rotate",
     "url": "https://www.iktsite.org/news/category/OPEN+CALL",
@@ -357,7 +357,7 @@ self.SOURCES = [
   },
   {
     "id": "transartists",
-    "checked": "2026-12-15",
+    "checked": "2026-12-28",
     "name": "TransArtists / Res Artis",
     "tier": "rotate",
     "url": "https://www.transartists.org/en/call-artists",
@@ -391,7 +391,7 @@ self.SOURCES = [
   },
   {
     "id": "nl-fund",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "name": "Mondriaan Fonds｜官方補助與駐村",
     "tier": "rotate",
     "url": "https://www.mondriaanfonds.nl/en/apply-for-a-grant/grants/",
@@ -440,7 +440,7 @@ self.SOURCES = [
   },
   {
     "id": "tfam",
-    "checked": "2026-12-24",
+    "checked": "2026-12-28",
     "name": "臺北市立美術館｜徵件與策展",
     "tier": "core",
     "url": "https://www.tfam.museum/",
@@ -476,7 +476,7 @@ self.SOURCES = [
   },
   {
     "id": "ntmofa",
-    "checked": "2026-12-24",
+    "checked": "2026-12-28",
     "name": "國立臺灣美術館｜徵件與補助",
     "tier": "core",
     "url": "https://www.ntmofa.gov.tw/",
@@ -494,7 +494,7 @@ self.SOURCES = [
   },
   {
     "id": "tcam",
-    "checked": "2026-12-24",
+    "checked": "2026-12-28",
     "name": "臺中市立美術館｜徵件與策展支持",
     "tier": "core",
     "url": "https://www.tcam.museum/",
@@ -566,7 +566,7 @@ self.SOURCES = [
   },
   {
     "id": "air-tainan",
-    "checked": "2026-12-24",
+    "checked": "2026-12-28",
     "name": "臺南藝術進駐",
     "tier": "core",
     "url": "https://air-culture.tainan.gov.tw/",
@@ -601,7 +601,7 @@ self.SOURCES = [
   },
   {
     "id": "clab-opencall",
-    "checked": "2026-12-24",
+    "checked": "2026-12-28",
     "name": "C-LAB 徵件系統",
     "tier": "core",
     "url": "https://open-call.clab.org.tw/",
@@ -619,7 +619,7 @@ self.SOURCES = [
   },
   {
     "id": "shortlisted-photo",
-    "checked": "2026-12-24",
+    "checked": "2026-12-28",
     "name": "Shortlisted｜Photography Open Calls",
     "tier": "rotate",
     "url": "https://shortlisted.art/open-calls/for-photography/",
@@ -639,7 +639,7 @@ self.SOURCES = [
   },
   {
     "id": "artconnect-photo",
-    "checked": "2026-12-24",
+    "checked": "2026-12-28",
     "name": "ArtConnect｜Opportunities for Photographers",
     "tier": "rotate",
     "url": "https://www.artconnect.com/opportunities/photographers",
@@ -741,7 +741,7 @@ self.SOURCES = [
   },
   {
     "id": "kgplus-official",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "name": "KG+｜京都國際攝影節衛星展",
     "tier": "rotate",
     "url": "https://kgplus.kyotographie.jp/en/",
@@ -959,7 +959,7 @@ self.SOURCES = [
   },
   {
     "id": "foam",
-    "checked": "2026-12-21",
+    "checked": "2026-12-28",
     "name": "Foam Photography Museum",
     "tier": "rotate",
     "url": "https://www.foam.org/",
@@ -1240,7 +1240,7 @@ self.SOURCES = [
   },
   {
     "id": "ncaf-results",
-    "checked": "2026-12-22",
+    "checked": "2026-12-28",
     "name": "國藝會 補助結果名單",
     "tier": "core",
     "url": "https://www.ncafroc.org.tw/news.html?categoryId=002",
@@ -1906,6 +1906,7 @@ self.SOURCES = [
   },
   {
     "id": "n-frees",
+    "checked": "2026-12-28",
     "name": "鳳甲美術館",
     "country": "TW",
     "tier": "rotate",
@@ -1923,6 +1924,7 @@ self.SOURCES = [
   },
   {
     "id": "n-vt",
+    "checked": "2026-12-28",
     "name": "竹圍工作室",
     "country": "TW",
     "tier": "rotate",
@@ -1941,6 +1943,7 @@ self.SOURCES = [
   },
   {
     "id": "n-treasure",
+    "checked": "2026-12-28",
     "name": "台北寶藏巖國際藝術村",
     "country": "TW",
     "tier": "rotate",
@@ -3072,6 +3075,7 @@ self.SOURCES = [
   },
   {
     "id": "n-ac",
+    "checked": "2026-12-28",
     "name": "亞洲文化協會",
     "country": "TW",
     "tier": "rotate",
@@ -3284,6 +3288,7 @@ self.SOURCES = [
   },
   {
     "id": "karuizawa-foto",
+    "checked": "2026-12-28",
     "name": "輕井澤攝影節 作品集審閱",
     "country": "JP",
     "tier": "rotate",
@@ -3946,6 +3951,24 @@ self.SOURCES = [
     "cadence": "thu",
     "note": "只看近 45 天的報導",
     "added": "2026-12-27"
+  },
+  {
+    "id": "tticc",
+    "name": "臺東原住民族文創聚落 TTICC",
+    "country": "TW",
+    "tier": "core",
+    "url": "https://tticc.taitung.gov.tw/zh-tw/event/newslist",
+    "region": "tw",
+    "kind": "org",
+    "cadence": "mon",
+    "note": "藝術家駐村，每年約 12 月底公告，滾動收件",
+    "tags": [
+      "residency",
+      "photo"
+    ],
+    "scanMethod": "official",
+    "checked": "2026-12-31",
+    "added": "2026-12-31"
   }
 ];
 
@@ -7492,7 +7515,7 @@ self.OPPORTUNITIES = [
     "dueTime": "23:59",
     "tz": "Asia/Tokyo",
     "status": "estimated",
-    "estNote": "FY2026 屆 2025/12/16 公告、12/25–2026/1/25 23:59（日本時間）收件；12/24 查官網 FY2027 屆仍未公告",
+    "estNote": "FY2026 屆 2025/12/16 公告、12/25–2026/1/25 23:59（日本時間）收件；12/28 查官網仍只有 FY2026 屆（已截止），FY2027 屆還沒公告",
     "fee": "free",
     "gives": [
       "money",
@@ -7515,7 +7538,7 @@ self.OPPORTUNITIES = [
     "prestige": 2,
     "url": "https://faam.city.fukuoka.lg.jp/en/residence/requirement/",
     "added": "2026-11-30",
-    "checked": "2026-12-24",
+    "checked": "2026-12-28",
     "opensEst": "2026-12",
     "durationDays": [
       70,
@@ -7960,7 +7983,7 @@ self.OPPORTUNITIES = [
     ],
     "prestige": 2,
     "added": "2026-12-07",
-    "checked": "2026-12-24",
+    "checked": "2026-12-28",
     "periodFrom": "2028-07",
     "periodTo": "2028-12",
     "periodNote": "2028 年下半年，實際檔期由館方安排",
@@ -8005,7 +8028,7 @@ self.OPPORTUNITIES = [
     ],
     "prestige": 2,
     "added": "2026-12-07",
-    "checked": "2026-12-24",
+    "checked": "2026-12-28",
     "periodFrom": "2028-01",
     "periodTo": "2028-06",
     "periodNote": "2028 年上半年，實際檔期由館方安排",
@@ -8139,7 +8162,7 @@ self.OPPORTUNITIES = [
     ],
     "prestige": 1,
     "added": "2026-12-07",
-    "checked": "2026-12-24",
+    "checked": "2026-12-28",
     "results": "2027-03",
     "url": "https://www.fotobalifestival.com/opencall",
     "periodFrom": "2027-06-04",
@@ -8909,7 +8932,7 @@ self.OPPORTUNITIES = [
     "place": "臺南 官田（漢寶德紀念館 2 樓）",
     "deadline": "2027-03-20",
     "status": "estimated",
-    "estNote": "2024 年起每年一屆；依 2025 屆 2024/12/1–2025/3/20 收件推估。2026 屆日期沒查到，2027 屆還沒看到公告",
+    "estNote": "2024 年起每年一屆；依 2025 屆 2024/12/1–2025/3/20 收件推估。12/28 官網下載區只有「2026 Open Call 新銳徵件計畫」連結，沒有日期，2027 屆還沒看到公告",
     "opensEst": "2026-12",
     "fee": "free",
     "feeNote": "入選不收場租；公告沒提到報名費",
@@ -8928,7 +8951,7 @@ self.OPPORTUNITIES = [
     ],
     "prestige": 1,
     "added": "2026-12-22",
-    "checked": "2026-12-24",
+    "checked": "2026-12-28",
     "url": "https://hptmm.tnnua.edu.tw/p/412-1074-4033.php?Lang=zh-tw",
     "nat": "tw"
   },
@@ -9896,5 +9919,139 @@ self.OPPORTUNITIES = [
     "url": "https://www.akademie-solitude.de/en/call-for-web-residencies-no-23-what-if/",
     "added": "2026-12-27",
     "checked": "2026-12-27"
+  },
+  {
+    "id": "salt-road-seto",
+    "via": "an-asia",
+    "title": "Salt Road Studio 瀨戶內藝術駐村 2027",
+    "org": "Salt Road Studio",
+    "type": "residency",
+    "for": [
+      "photo"
+    ],
+    "region": "ea",
+    "country": "JP",
+    "place": "兵庫 赤穗 坂越（瀨戶內海沿岸）",
+    "deadline": "2027-04-30",
+    "dueTime": "23:59",
+    "tz": "America/New_York",
+    "status": "open",
+    "fee": "paid",
+    "feeAmount": 25,
+    "feeCurrency": "USD",
+    "feeNote": "報名費 US$25，不退費；錄取者不收計畫費",
+    "gives": [
+      "money",
+      "stay",
+      "travel",
+      "studio"
+    ],
+    "offers": "2027/6/6–6/27 三週（日期可能調整）；來回機票、共用住宿、工作室（基本設備，需要時可加設備）、生活費 US$1,000",
+    "eligibility": "全球 18 歲以上藝術家，新銳或資深皆可；所有藝術領域都收，簡章沒有特別提到攝影；不需要會日文，有翻譯協助",
+    "twEligible": "yes",
+    "requirements": [],
+    "reqNote": "繳交資料列在官網申請頁與 FAQ，這次沒讀到，投件前到官網確認",
+    "prestige": 1,
+    "results": "2027-05-07",
+    "periodFrom": "2027-06-06",
+    "periodTo": "2027-06-27",
+    "durationDays": [
+      21,
+      21
+    ],
+    "amount": "生活費 US$1,000",
+    "url": "https://saltroadstudio.com/apply-for-residency-2027/",
+    "added": "2026-12-28",
+    "checked": "2026-12-28"
+  },
+  {
+    "id": "biscuit-grid-next",
+    "via": "culture360",
+    "title": "grid next 2027 新銳藝術家聯展徵件（biscuit gallery × THEO）",
+    "org": "biscuit gallery（東京）× THEO（首爾）",
+    "type": "opencall",
+    "for": [
+      "photo"
+    ],
+    "anyMedium": true,
+    "region": "ea",
+    "country": "JP",
+    "place": "東京 新宿 biscuit gallery",
+    "deadline": "2027-01-31",
+    "status": "open",
+    "fee": "free",
+    "feeNote": "官網寫明沒有報名費、展出費、掛畫費；海外藝術家自付運費、關稅與保險",
+    "gives": [
+      "show",
+      "travel",
+      "stay"
+    ],
+    "offers": "約 10 位入選 grid next 2027 聯展（2027/4/24–5/9 暫定，新宿 biscuit gallery）；得獎者另有 biscuit gallery 展出機會、可能於首爾 THEO 展出；最長兩週 biscuit gallery 輕井澤駐村，來回交通與住宿由主辦負擔；作品售出與藝廊五五分帳（未稅價）",
+    "eligibility": "以平面或立體作品為主的藝術家，專業或有志從事皆可，學生也可以；40 歲以下；國籍不限；作品須能在室內展出。簡章沒有特別提到攝影，列舉的是繪畫、雕塑、錄像",
+    "twEligible": "yes",
+    "requirements": [
+      "線上表單送件",
+      "代表作、近作或作品集的參考圖（不必是最後展出的作品）",
+      "藝術家自述",
+      "簡歷"
+    ],
+    "prestige": 1,
+    "results": "2027-03",
+    "periodFrom": "2027-04-24",
+    "periodTo": "2027-05-09",
+    "url": "https://biscuitgallery.com/gridnext-2027/?lang=en",
+    "added": "2026-12-28",
+    "checked": "2026-12-28"
+  },
+  {
+    "id": "tticc-air",
+    "title": "臺東原住民族文創聚落 TTICC 藝術家駐村 2027（滾動收件）",
+    "org": "臺東縣政府原住民族行政處",
+    "type": "residency",
+    "for": [
+      "photo"
+    ],
+    "anyMedium": true,
+    "region": "tw",
+    "country": "TW",
+    "place": "臺東市 TTICC",
+    "deadline": "2027-09-01",
+    "tz": "Asia/Taipei",
+    "status": "open",
+    "deadlineNote": "滾動收件：預定駐村日前 2 個月提出，想 3/1 進駐就要在 1/1 前送。9/1 是由「11/30 前住滿 30 天」倒推的最晚日期，名額 8 組，額滿可能提早結束",
+    "fee": "unknown",
+    "feeNote": "簡章沒提到報名費；錄取後要繳保證金 NT$5,000，離駐點交後退還",
+    "gives": [
+      "money",
+      "stay",
+      "studio",
+      "show"
+    ],
+    "amount": "補助上限 NT$4 萬",
+    "offers": "預計選 8 名／組，3/1 到 11/30 之間進駐 30 到 90 天，可申請延長一次。補助以 NT$40,000 為上限，可用在材料、器材、活動、旅宿、設計印刷；套房宿舍一間（水電自付）、工作室一間，錄音室等空間可借用；離駐前辦成果展",
+    "eligibility": "不限國籍，個人或團體；相關創作 2 年以上，或對原住民族文化藝術有興趣且有創作經驗。創作主題要和臺東的原住民族文化、工藝、音樂、人文、語言或土地有關",
+    "twEligible": "yes",
+    "twNote": "補助要先自己墊，離駐前憑單據核銷後一次撥付。至少留 1 件作品給縣府典藏；簡章寫著作財產權原則上歸機關，也可以另外議定，簽授權書前先談清楚",
+    "requirements": [
+      "申請表",
+      "駐村回饋計畫書，要列費用項目和金額",
+      "紙本一式 5 份，郵寄或親送臺東市鐵花路 82 號",
+      "通過書面審查後，帶作品或照片到現場簡報",
+      "駐村期間至少辦 1 場分享會、講座或工作坊"
+    ],
+    "prestige": 1,
+    "url": "https://tticc.taitung.gov.tw/zh-tw/event/news/234",
+    "briefUrl": "https://tticc.taitung.gov.tw/file/150/",
+    "periodFrom": "2027-03-01",
+    "periodTo": "2027-11-30",
+    "periodNote": "進駐 30–90 天",
+    "durationDays": [
+      30,
+      90
+    ],
+    "flexible": true,
+    "nat": "any",
+    "added": "2026-12-31",
+    "checked": "2026-12-31"
   }
 ];
